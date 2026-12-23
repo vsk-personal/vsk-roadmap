@@ -25,6 +25,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ ! -d bootstrap/chunks ]]; then
+            echo "Source has already been materialized."
+            exit 0
+          fi
           cat bootstrap/chunks/part-* | base64 --decode > /tmp/vsk-roadmap.tar.xz
           echo "d7f4012bb5f05f86410c8bb7b4db04d154e5141f7ab0983833987e25739d86c1  /tmp/vsk-roadmap.tar.xz" | sha256sum --check -
           mkdir -p /tmp/vsk-roadmap-source
@@ -34,7 +38,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ ! -d bootstrap/chunks ]]; then
+            exit 0
+          fi
           cp -a /tmp/vsk-roadmap-source/. .
+          # The Actions token cannot create workflow files. Add these via the
+          # connected repository API after the application source is restored.
+          rm -f .github/workflows/backend.yml .github/workflows/frontend.yml
           rm -rf bootstrap
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
