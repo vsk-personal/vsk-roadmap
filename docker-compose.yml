@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: vsk_roadmap
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-local-only-change-me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - roadmap_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vsk_roadmap"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      SUPABASE_DB_URL: jdbc:postgresql://postgres:5432/vsk_roadmap
+      SUPABASE_DB_USERNAME: postgres
+      SUPABASE_DB_PASSWORD: ${LOCAL_DB_PASSWORD:-local-only-change-me}
+      SUPABASE_JWT_ISSUER: ${SUPABASE_JWT_ISSUER:?Set SUPABASE_JWT_ISSUER}
+      SUPABASE_JWKS_URI: ${SUPABASE_JWKS_URI:?Set SUPABASE_JWKS_URI}
+      FRONTEND_ORIGIN: http://localhost:5173
+    ports:
+      - "8080:8080"
+    profiles: ["app"]
+
+volumes:
+  roadmap_pgdata:

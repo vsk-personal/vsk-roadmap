@@ -1,0 +1,62 @@
+package com.vsk.roadmap.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.oauth2.core.*;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.*;
+
+import java.util.List;
+import java.util.Arrays;
+
+@Configuration
+public class SecurityConfig {
+  @Value("${app.supabase.issuer}") private String issuer;
+  @Value("${app.supabase.jwks-uri}") private String jwksUri;
+  @Value("${app.supabase.audience:authenticated}") private String audience;
+  @Value("${app.frontend-origin}") private String frontendOrigin;
+
+  @Bean
+  JwtDecoder jwtDecoder(){
+    if(issuer==null||issuer.isBlank()||jwksUri==null||jwksUri.isBlank())
+      throw new IllegalStateException("SUPABASE_JWT_ISSUER and SUPABASE_JWKS_URI must be configured.");
+    NimbusJwtDecoder decoder=NimbusJwtDecoder.withJwkSetUri(jwksUri).build();
+    OAuth2TokenValidator<Jwt> issuerValidator=JwtValidators.createDefaultWithIssuer(issuer);
+    OAuth2TokenValidator<Jwt> audienceValidator=token -> token.getAudience().contains(audience)
+      ? OAuth2TokenValidatorResult.success()
+      : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token","Required audience is missing.",""));
+    decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(issuerValidator,audienceValidator));
+    return decoder;
+  }
+
+  @Bean
+  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    return http.csrf(AbstractHttpConfigurer::disable)
+      .cors(Customizer.withDefaults())
+      .sessionManagement(s->s.sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+      .authorizeHttpRequests(a->a.requestMatchers("/actuator/health","/actuator/health/**").permitAll()
+        .anyRequest().authenticated())
+      .oauth2ResourceServer(o->o.jwt(Customizer.withDefaults()))
+      .build();
+  }
+
+  @Bean
+  CorsConfigurationSource corsConfigurationSource(){
+    CorsConfiguration config=new CorsConfiguration();
+    config.setAllowedOrigins(Arrays.stream(frontendOrigin.split(",")).map(String::trim).filter(v->!v.isBlank()).toList());
+    config.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
+    config.setAllowedHeaders(List.of("Authorization","Content-Type","Accept"));
+    config.setExposedHeaders(List.of("Location"));
+    config.setAllowCredentials(false);
+    UrlBasedCorsConfigurationSource source=new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/api/**",config);
+    return source;
+  }
+}

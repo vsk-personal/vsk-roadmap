@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api.ts","./src/auth.tsx","./src/main.tsx","./src/progress.test.ts","./src/progress.ts","./src/test-setup.ts","./src/types.ts","./src/vite-env.d.ts","./src/components/ui/badge.tsx","./src/components/ui/button.tsx","./src/components/ui/card.tsx","./src/lib/utils.ts"],"errors":true,"version":"5.8.3"}
