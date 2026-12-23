@@ -21,35 +21,58 @@ function SignIn() {
   const navigate=useNavigate();
   const submit=async(e:FormEvent)=>{
     e.preventDefault(); setBusy(true); setMessage("");
-    if(!supabase){setMessage("Add the Supabase URL and publishable key to the frontend environment.");setBusy(false);return;}
-    const result=mode==="login"
-      ? await supabase.auth.signInWithPassword({email,password})
-      : await supabase.auth.signUp({email,password});
-    setBusy(false);
-    if(result.error){setMessage(result.error.message);return;}
-    if(mode==="signup" && !result.data.session){setMessage("Check your email to confirm your account, then sign in.");return;}
-    navigate("/");
+    if(!supabase){setMessage("Supabase is not connected yet. Please configure the public project settings.");setBusy(false);return;}
+    try {
+      const result=mode==="login"
+        ? await supabase.auth.signInWithPassword({email:email.trim(),password})
+        : await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin}});
+      if(result.error){setMessage(result.error.message);return;}
+      if(mode==="signup" && !result.data.session){setMessage("Registration received. Check the invited email address, confirm it, then sign in. Your role is assigned securely by the server.");return;}
+      navigate("/");
+    } catch {
+      setMessage("We could not complete sign-in. Check your connection and try again.");
+    } finally { setBusy(false); }
   };
-  return <main className="auth-screen"><div className="auth-card">
-    <div className="brand-mark"><Code2 size={22}/></div>
-    <div className="eyebrow">VSK / LEARNING SYSTEM</div><h1>{mode==="login"?"Welcome back.":"Create your account."}</h1>
-    <p className="muted">Your personal roadmap for becoming a stronger software engineer.</p>
-    {!supabase && <div className="notice warning">Supabase is not configured yet. Add the public frontend environment variables to enable sign-in.</div>}
-    <form onSubmit={submit} className="stack-form">
-      <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-      <label>Password<input type="password" autoComplete={mode==="login"?"current-password":"new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>
-      {message && <p className="form-message">{message}</p>}
-      <Button type="submit" className="button primary wide" disabled={busy || !supabase}>{busy?<Loader2 className="spin" size={17}/>:null}{mode==="login"?"Sign in":"Create account"}<ArrowRight size={17}/></Button>
-    </form>
-    <p className="auth-switch">{mode==="login"?"New to VSK Roadmap?":"Already have an account?"} <button className="text-button" onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}}>{mode==="login"?"Create an account":"Sign in"}</button></p>
-  </div></main>;
+  return <main className="auth-screen">
+    <section className="auth-visual">
+      <div className="auth-brand"><div className="brand-mark"><Code2 size={21}/></div><span>VSK / CAREER ROADMAP</span></div>
+      <div className="auth-visual-copy"><span className="hero-badge"><span className="online-dot"/> PERSONAL LEARNING SYSTEM</span><h2>Turn your goals<br/>into a clear path.</h2><p>Structured learning. Measurable progress. A shared view for the people who support your journey.</p></div>
+      <div className="auth-role-cards"><div><span className="role-orb learner"><Code2 size={16}/></span><div><strong>VSK</strong><small>LEARN · TRACK · BUILD</small></div><span className="role-access">FULL ACCESS</span></div><div><span className="role-orb guardian"><Activity size={16}/></span><div><strong>FATHER · VVNS</strong><small>MONITOR LEARNING PROGRESS</small></div><span className="role-access">READ ONLY</span></div></div>
+      <div className="auth-visual-foot"><span>JAVA FULL STACK</span><span>AI ENGINEERING</span><span>SYSTEM DESIGN</span></div>
+    </section>
+    <section className="auth-side"><div className="auth-card">
+      <div className="eyebrow">{mode==="login"?"SECURE WORKSPACE ACCESS":"INVITED ACCOUNT REGISTRATION"}</div>
+      <h1>{mode==="login"?"Welcome back.":"Activate your account."}</h1>
+      <p className="muted">{mode==="login"?"Sign in to continue your learning journey.":"Only email addresses pre-approved in Supabase can register. Your role is assigned automatically and cannot be selected here."}</p>
+      {!supabase && <div className="notice warning">Supabase is not connected yet. Sign-in will be enabled after project configuration.</div>}
+      <form onSubmit={submit} className="stack-form">
+        <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
+        <label>Password<input type="password" autoComplete={mode==="login"?"current-password":"new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>
+        {message && <p className="form-message">{message}</p>}
+        <Button type="submit" className="button primary wide" disabled={busy || !supabase}>{busy?<Loader2 className="spin" size={17}/>:null}{mode==="login"?"Sign in securely":"Register invited account"}<ArrowRight size={17}/></Button>
+      </form>
+      <p className="auth-switch">{mode==="login"?"Have an invitation?":"Already registered?"} <button className="text-button" onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}}>{mode==="login"?"Activate account":"Return to sign in"}</button></p>
+      <div className="auth-security"><icon-lock-placeholder/> <span>Your password is handled by Supabase Auth and is never stored in the VSK app.</span></div>
+    </div><div className="auth-side-foot">VSK CAREER ROADMAP <span>·</span> PRIVATE ACCESS</div></section>
+  </main>;
+}
+
+function AccessRestricted() {
+  const {role}=useAuth();
+  const signOut=async()=>{await supabase?.auth.signOut();};
+  return <main className="restricted-screen"><div className="restricted-card"><div className="brand-mark"><Code2 size={22}/></div><div className="eyebrow">ROLE NOT ASSIGNED</div><h1>Access is not enabled yet.</h1><p>Your account does not have an approved VSK Roadmap role. Ask the workspace owner to verify your invitation.</p><small>Current access: {role||"Pending role"}</small><button className="button primary" onClick={signOut}>Sign out</button></div></main>;
 }
 
 function Protected() {
-  const {session,loading,configured}=useAuth();
+  const {session,loading,configured,role}=useAuth();
   if(loading) return <div className="full-loader"><Loader2 className="spin" size={24}/><span>Loading your workspace…</span></div>;
   if(!configured || !session) return <SignIn/>;
+  if(role!=="VSK" && role!=="FATHER") return <AccessRestricted/>;
   return <Outlet/>;
+}
+function VskOnly() {
+  const {role}=useAuth();
+  return role==="VSK"?<Outlet/>:<Navigate to="/" replace/>;
 }
 
 const navigation = [
@@ -65,7 +88,7 @@ const navigation = [
 ];
 
 function Shell() {
-  const {session}=useAuth();
+  const {session,role}=useAuth();
   const [mobileOpen,setMobileOpen]=useState(false);
   const [dark,setDark]=useState(()=>localStorage.getItem("vsk-theme")!=="light");
   const [search,setSearch]=useState("");
@@ -77,10 +100,10 @@ function Shell() {
       <div className="brand"><div className="brand-mark"><Code2 size={20}/></div><div><strong>VSK Roadmap</strong><span>PERSONAL LEARNING OS</span></div><button className="icon-button close-mobile" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
       <div className="workspace-pill"><span className="online-dot"/><span>MY WORKSPACE</span><span className="workspace-tag">2026</span></div>
       <div className="nav-label">LEARN</div>
-      <nav>{navigation.map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
+      <nav>{navigation.filter(item=>role==="VSK"||!["/notes","/settings"].includes(item.path)).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
         <div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>
-        <div className="profile-row"><div className="avatar">{(session?.user.email||"V").slice(0,1).toUpperCase()}</div><div className="profile-meta"><strong>{session?.user.email?.split("@")[0]||"Learner"}</strong><span>{session?.user.email}</span></div><button className="icon-button" title="Sign out" onClick={signOut}><LogOut size={16}/></button></div>
+        <div className="profile-row"><div className="avatar">{(session?.user.email||"V").slice(0,1).toUpperCase()}</div><div className="profile-meta"><strong>{role==="FATHER"?"FATHER · VVNS":session?.user.email?.split("@")[0]||"VSK"}</strong><span>{role==="FATHER"?"READ-ONLY ACCESS":"VSK · LEARNER"}</span></div><button className="icon-button" title="Sign out" onClick={signOut}><LogOut size={16}/></button></div>
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
@@ -106,13 +129,14 @@ function LoadingState({label="Loading roadmap data…"}:{label?:string}) { retur
 function ErrorState({error}:{error:unknown}) { return <div className="notice error">{error instanceof Error?error.message:"Something went wrong while loading data."}</div>; }
 
 function Dashboard() {
+  const {role}=useAuth();
   const q=useQuery({queryKey:["summary"],queryFn:()=>api<Summary>("/progress/summary")});
   if(q.isLoading)return <LoadingState/>;
   if(q.isError)return <ErrorState error={q.error}/>;
   const s=q.data!;
   const tracks=s.tracks||[];
   return <div className="page-stack">
-    <PageHeading eyebrow="YOUR LEARNING SPACE" title="Build your next chapter." desc="A clear view of what you’ve learned, what’s next, and where to focus." action={<Link to="/roadmaps" className="button primary">Explore roadmaps<ArrowRight size={16}/></Link>}/>
+    <PageHeading eyebrow={role==="FATHER"?"FAMILY PROGRESS VIEW":"YOUR LEARNING SPACE"} title={role==="FATHER"?"VSK’s learning journey.":"Build your next chapter."} desc={role==="FATHER"?"A read-only view of VSK’s learning tracks, completed topics and current focus.":"A clear view of what you’ve learned, what’s next, and where to focus."} action={<Link to="/roadmaps" className="button primary">Explore roadmaps<ArrowRight size={16}/></Link>}/>
     <section className="hero-panel"><div className="hero-copy"><span className="hero-badge"><span className="online-dot"/> YOUR ENGINEERING JOURNEY</span><h2>Progress is built<br/>one concept at a time.</h2><p>Stay focused on the foundations. The depth comes from building, revisiting and applying what you learn.</p><Link to={s.continueLearning?`/topics/${s.continueLearning.topicId}`:"/roadmaps"} className="button hero-button">Continue learning<ArrowRight size={16}/></Link></div><div className="hero-progress"><div className="hero-ring" style={{background:`conic-gradient(var(--mint) ${s.completionPercent||0}%,rgba(255,255,255,.13) 0)`}}><div><strong>{s.completionPercent||0}%</strong><span>COMPLETE</span></div></div><div className="hero-ring-meta"><span>OVERALL COMPLETION</span><strong>{s.completedTopics} <small>of {s.totalTopics} topics</small></strong><small className="core-subline">{s.completedCoreTopics}/{s.totalCoreTopics} CORE TOPICS COMPLETE · {s.coreCompletionPercent}%</small></div></div></section>
     <section className="stats-grid">
       <StatCard label="Learning tracks" value={s.totalTracks} sub="Your core focus areas" icon={Target}/>
@@ -203,11 +227,13 @@ function TopicRow({topic}:{topic:Topic}) {
 }
 
 function TopicPage() {
+  const {role}=useAuth();
+  const canEdit=role==="VSK";
   const {topicId=""}=useParams();
   const navigate=useNavigate();
   const qc=useQueryClient();
   const q=useQuery({queryKey:["topic",topicId],queryFn:()=>api<Topic>(`/topics/${topicId}`)});
-  const noteQ=useQuery({queryKey:["note",topicId],queryFn:()=>api<Note|null>(`/topics/${topicId}/notes`)});
+  const noteQ=useQuery({queryKey:["note",topicId],queryFn:()=>api<Note|null>(`/topics/${topicId}/notes`),enabled:canEdit});
   const [note,setNote]=useState<string|null>(null);
   const progress=useMutation({mutationFn:(status:TopicStatus)=>api(`/progress/topics/${topicId}`,{method:"PUT",body:JSON.stringify({status})}),onSuccess:()=>{qc.invalidateQueries({queryKey:["topic",topicId]});qc.invalidateQueries({queryKey:["track"]});qc.invalidateQueries({queryKey:["summary"]});}});
   const saveNote=useMutation({mutationFn:(content:string)=>api<Note>(`/topics/${topicId}/notes`,{method:"POST",body:JSON.stringify({content})}),onSuccess:(data)=>{setNote(data.content);qc.setQueryData(["note",topicId],data);qc.invalidateQueries({queryKey:["notes"]});}});
@@ -221,7 +247,7 @@ function TopicPage() {
       <section className="surface-panel detail-section"><div className="eyebrow">LEARNING OBJECTIVE</div><h3>What you should understand</h3><p>{t.learningObjective}</p></section>
       <section className="surface-panel detail-section"><div className="eyebrow">PRACTICE</div><h3>Put the concept to work</h3><p>{t.practiceTask}</p><span className="authored-label">ROADMAP-AUTHORED EXERCISE</span></section>
       {t.resourceUrl&&<section className="surface-panel detail-section"><div className="eyebrow">REFERENCE</div><h3>Official documentation</h3><a className="external-link" href={t.resourceUrl} target="_blank" rel="noreferrer">{new URL(t.resourceUrl).hostname}<ArrowRight size={14}/></a></section>}
-    </div><aside className="surface-panel detail-aside"><div className="eyebrow">YOUR PROGRESS</div><h3>Topic status</h3><select className="status-select" value={t.status} onChange={e=>progress.mutate(e.target.value as TopicStatus)}><option value="NOT_STARTED">Not started</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select>{progress.isPending&&<small>Saving…</small>}{progress.isError&&<p className="inline-error">Could not save status.</p>}<div className="divider"/><div className="eyebrow">PERSONAL NOTES</div><h3>Capture what you learn</h3><textarea className="notes-editor" placeholder="Key ideas, questions, examples…" value={value} onChange={e=>setNote(e.target.value)} rows={9}/><button className="button primary wide" disabled={saveNote.isPending||noteQ.isLoading} onClick={()=>saveNote.mutate(value)}>{saveNote.isPending?"Saving…":"Save notes"}</button>{saveNote.isSuccess&&<small className="success-text">Notes saved.</small>}</aside></div>
+    </div><aside className="surface-panel detail-aside">{canEdit?<><div className="eyebrow">YOUR PROGRESS</div><h3>Topic status</h3><select className="status-select" value={t.status} onChange={e=>progress.mutate(e.target.value as TopicStatus)}><option value="NOT_STARTED">Not started</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select>{progress.isPending&&<small>Saving…</small>}{progress.isError&&<p className="inline-error">Could not save status.</p>}<div className="divider"/><div className="eyebrow">PERSONAL NOTES</div><h3>Capture what you learn</h3><textarea className="notes-editor" placeholder="Key ideas, questions, examples…" value={value} onChange={e=>setNote(e.target.value)} rows={9}/><button className="button primary wide" disabled={saveNote.isPending||noteQ.isLoading} onClick={()=>saveNote.mutate(value)}>{saveNote.isPending?"Saving…":"Save notes"}</button>{saveNote.isSuccess&&<small className="success-text">Notes saved.</small>}</>:<><div className="eyebrow">VSK PROGRESS</div><h3>Read-only topic status</h3><div className="readonly-status"><span className={t.status==="COMPLETED"?"status-complete":t.status==="IN_PROGRESS"?"status-progress":"status-idle"}/>{t.status.replaceAll("_"," ")}</div><p className="muted">This family account can review progress but cannot change learning records or personal notes.</p></>}</aside></div>
   </div>;
 }
 
@@ -290,9 +316,11 @@ export default function App() {
         <Route path="/roadmaps" element={<Roadmaps/>}/>
         <Route path="/tracks/:slug" element={<TrackPage/>}/>
         <Route path="/topics/:topicId" element={<TopicPage/>}/>
-        <Route path="/notes" element={<NotesPage/>}/>
+        <Route element={<VskOnly/>}>
+          <Route path="/notes" element={<NotesPage/>}/>
+          <Route path="/settings" element={<SettingsPage/>}/>
+        </Route>
         <Route path="/analytics" element={<Analytics/>}/>
-        <Route path="/settings" element={<SettingsPage/>}/>
         <Route path="/search" element={<GlobalSearch/>}/>
         <Route path="/spring-boot" element={<Navigate to="/tracks/java-spring-boot" replace/>}/>
         <Route path="/cloud-aws" element={<Navigate to="/tracks/cloud-aws" replace/>}/>
