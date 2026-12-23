@@ -1,3 +1,3 @@
 # VSK Career Roadmap
 
-Complete source is stored in `bootstrap/parts/`. The bootstrap workflow materializes the application source tree on the first `bootstrap/READY` push. See the project README after that workflow completes.
+Repository initialized for the VSK Career Roadmap application. The application source has not yet been pushed. See the project specification and source package shared in the associated ChatGPT conversation.
