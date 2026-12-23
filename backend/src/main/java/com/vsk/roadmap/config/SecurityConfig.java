@@ -4,9 +4,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -14,9 +17,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Arrays;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
   @Value("${app.supabase.issuer}") private String issuer;
   @Value("${app.supabase.jwks-uri}") private String jwksUri;
@@ -37,13 +43,28 @@ public class SecurityConfig {
   }
 
   @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter(){
+    JwtAuthenticationConverter converter=new JwtAuthenticationConverter();
+    converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+      Map<String,Object> metadata=jwt.getClaimAsMap("app_metadata");
+      Object roleValue=metadata==null?null:metadata.get("vsk_role");
+      String role=roleValue instanceof String value?value:"";
+      if(!Set.of("VSK","FATHER").contains(role))
+        return List.of(new SimpleGrantedAuthority("ROLE_UNASSIGNED"));
+      return List.of(new SimpleGrantedAuthority("ROLE_"+role));
+    });
+    return converter;
+  }
+
+  @Bean
+  SecurityFilterChain securityFilterChain(HttpSecurity http,
+      Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter) throws Exception {
     return http.csrf(AbstractHttpConfigurer::disable)
       .cors(Customizer.withDefaults())
       .sessionManagement(s->s.sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(a->a.requestMatchers("/actuator/health","/actuator/health/**").permitAll()
         .anyRequest().authenticated())
-      .oauth2ResourceServer(o->o.jwt(Customizer.withDefaults()))
+      .oauth2ResourceServer(o->o.jwt(jwt->jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
       .build();
   }
 
