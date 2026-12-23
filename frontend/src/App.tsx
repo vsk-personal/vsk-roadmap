@@ -13,21 +13,24 @@ import { supabase, useAuth } from "./auth";
 import type { Module, Note, Summary, Topic, TopicStatus, Track } from "./types";
 
 function SignIn() {
-  const [email,setEmail] = useState("");
+  const [name,setName] = useState("");
   const [password,setPassword] = useState("");
-  const [mode,setMode] = useState<"login"|"signup">("login");
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
   const navigate=useNavigate();
+  const loginEmails: Record<string,string> = {
+    VSK: import.meta.env.VITE_VSK_LOGIN_EMAIL || "",
+    VVNS: import.meta.env.VITE_VVNS_LOGIN_EMAIL || ""
+  };
   const submit=async(e:FormEvent)=>{
     e.preventDefault(); setBusy(true); setMessage("");
     if(!supabase){setMessage("Supabase is not connected yet. Please configure the public project settings.");setBusy(false);return;}
+    const accountName=name.trim().toUpperCase();
+    const email=loginEmails[accountName];
+    if(!email){setMessage(accountName==="VSK"||accountName==="VVNS"?"This name login is not configured yet. Ask the workspace owner to configure its Supabase account mapping.":"Enter VSK or VVNS as the account name.");setBusy(false);return;}
     try {
-      const result=mode==="login"
-        ? await supabase.auth.signInWithPassword({email:email.trim(),password})
-        : await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin}});
+      const result=await supabase.auth.signInWithPassword({email,password});
       if(result.error){setMessage(result.error.message);return;}
-      if(mode==="signup" && !result.data.session){setMessage("Registration received. Check the invited email address, confirm it, then sign in. Your role is assigned securely by the server.");return;}
       navigate("/");
     } catch {
       setMessage("We could not complete sign-in. Check your connection and try again.");
@@ -41,17 +44,16 @@ function SignIn() {
       <div className="auth-visual-foot"><span>JAVA FULL STACK</span><span>AI ENGINEERING</span><span>SYSTEM DESIGN</span></div>
     </section>
     <section className="auth-side"><div className="auth-card">
-      <div className="eyebrow">{mode==="login"?"SECURE WORKSPACE ACCESS":"INVITED ACCOUNT REGISTRATION"}</div>
-      <h1>{mode==="login"?"Welcome back.":"Activate your account."}</h1>
-      <p className="muted">{mode==="login"?"Sign in to continue your learning journey.":"Only email addresses pre-approved in Supabase can register. Your role is assigned automatically and cannot be selected here."}</p>
+      <div className="eyebrow">SECURE WORKSPACE ACCESS</div>
+      <h1>Welcome back.</h1>
+      <p className="muted">Enter your account name and password to continue.</p>
       {!supabase && <div className="notice warning">Supabase is not connected yet. Sign-in will be enabled after project configuration.</div>}
       <form onSubmit={submit} className="stack-form">
-        <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label>
-        <label>Password<input type="password" autoComplete={mode==="login"?"current-password":"new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>
+        <label>NAME<input type="text" autoComplete="username" required value={name} onChange={e=>setName(e.target.value.toUpperCase())} placeholder="VSK or VVNS" /></label>
+        <label>PASSWORD<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>
         {message && <p className="form-message">{message}</p>}
-        <Button type="submit" className="button primary wide" disabled={busy || !supabase}>{busy?<Loader2 className="spin" size={17}/>:null}{mode==="login"?"Sign in securely":"Register invited account"}<ArrowRight size={17}/></Button>
+        <Button type="submit" className="button primary wide" disabled={busy || !supabase}>{busy?<Loader2 className="spin" size={17}/>:null}Sign in securely<ArrowRight size={17}/></Button>
       </form>
-      <p className="auth-switch">{mode==="login"?"Have an invitation?":"Already registered?"} <button className="text-button" onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}}>{mode==="login"?"Activate account":"Return to sign in"}</button></p>
       <div className="auth-security"><ShieldCheck size={15}/> <span>Your password is handled by Supabase Auth and is never stored in the VSK app.</span></div>
     </div><div className="auth-side-foot">VSK CAREER ROADMAP <span>·</span> PRIVATE ACCESS</div></section>
   </main>;
