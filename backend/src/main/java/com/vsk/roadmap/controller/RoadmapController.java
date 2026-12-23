@@ -47,6 +47,6 @@ public class RoadmapController {
 
   @GetMapping("/topics/{topicId}")
   public TopicDto getTopic(@PathVariable UUID topicId,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.getTopic(topicId,users.learningUserId(jwt));
+    return roadmap.getTopic(topicId,users.learningUserId(jwt),!"FATHER".equals(jwt.getClaimAsMap("app_metadata").get("vsk_role")));
   }
 }
