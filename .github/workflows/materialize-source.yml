@@ -1,0 +1,47 @@
+name: Materialize VSK Roadmap source
+
+on:
+  push:
+    paths:
+      - "bootstrap/chunks/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: materialize-roadmap-source
+  cancel-in-progress: false
+
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Restore and verify source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat bootstrap/chunks/part-* | base64 --decode > /tmp/vsk-roadmap.tar.xz
+          echo "d7f4012bb5f05f86410c8bb7b4db04d154e5141f7ab0983833987e25739d86c1  /tmp/vsk-roadmap.tar.xz" | sha256sum --check -
+          mkdir -p /tmp/vsk-roadmap-source
+          tar -xJf /tmp/vsk-roadmap.tar.xz -C /tmp/vsk-roadmap-source
+
+      - name: Install source tree and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -a /tmp/vsk-roadmap-source/. .
+          rm -rf bootstrap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: add VSK Career Roadmap source"
+          git push
