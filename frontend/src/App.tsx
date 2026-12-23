@@ -5,7 +5,7 @@ import {
   Activity, ArrowDownRight, ArrowRight, BookOpen, Bookmark, CheckCircle2,
   ChevronDown, ChevronRight, Cloud, Code2, FileText, Filter,
   LayoutDashboard, LogOut, Menu, Moon, Search, Settings, Sparkles,
-  Sun, Target, TrendingUp, X, BrainCircuit, Network, CircleDot, Loader2
+  Sun, Target, TrendingUp, X, BrainCircuit, Network, CircleDot, Loader2, ShieldCheck
 } from "lucide-react";
 import { api } from "./api";
 import { Button } from "./components/ui/button";
@@ -52,7 +52,7 @@ function SignIn() {
         <Button type="submit" className="button primary wide" disabled={busy || !supabase}>{busy?<Loader2 className="spin" size={17}/>:null}{mode==="login"?"Sign in securely":"Register invited account"}<ArrowRight size={17}/></Button>
       </form>
       <p className="auth-switch">{mode==="login"?"Have an invitation?":"Already registered?"} <button className="text-button" onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}}>{mode==="login"?"Activate account":"Return to sign in"}</button></p>
-      <div className="auth-security"><icon-lock-placeholder/> <span>Your password is handled by Supabase Auth and is never stored in the VSK app.</span></div>
+      <div className="auth-security"><ShieldCheck size={15}/> <span>Your password is handled by Supabase Auth and is never stored in the VSK app.</span></div>
     </div><div className="auth-side-foot">VSK CAREER ROADMAP <span>·</span> PRIVATE ACCESS</div></section>
   </main>;
 }
