@@ -181,7 +181,7 @@ function ModulePanel({module}:{module:Module}) {
   const [open,setOpen]=useState(false);
   const count=module.completedTopics||0;
   return <section className={`module-card ${open?"expanded":""}`}><button className="module-head" onClick={()=>setOpen(!open)}>
-    <span className="module-number">{String(module.displayOrder).padStart(2,"0")}</span><span className="module-main"><strong>{module.name}</strong><small>{module.source} · {module.topicCount} topics · {module.requiredCompletedTopics}/{module.requiredTopicCount} required {module.coreTopicCount?`· ${module.coreTopicCount} core`:""}</small><ProgressBar value={module.progressPercent||0}/></span><span className="module-completion">{count}/{module.topicCount}<small>{module.status==="COMPLETED"?"Required work complete":`${module.progressPercent||0}% overall`}</small></span>{open?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
+    <span className="module-number">{String(module.displayOrder).padStart(2,"0")}</span><span className="module-main"><strong>{module.name}</strong><small>{module.source} · {module.topicCount} topics · {module.coreCompletedTopics}/{module.coreTopicCount} core complete</small><ProgressBar value={module.progressPercent||0}/></span><span className="module-completion">{count}/{module.topicCount}<small>{module.status==="COMPLETED"?"Complete":`${module.progressPercent||0}% overall`}</small></span>{open?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
     {open&&<div className="topic-list">{module.topics.map(t=><TopicRow key={t.id} topic={t}/>)}</div>}
   </section>;
 }
@@ -189,7 +189,7 @@ function ModulePanel({module}:{module:Module}) {
 function TopicRow({topic}:{topic:Topic}) {
   const qc=useQueryClient();
   const m=useMutation({mutationFn:(status:TopicStatus)=>api(`/progress/topics/${topic.id}`,{method:"PUT",body:JSON.stringify({status})}),
-    onMutate:async(status)=>{
+    onMutate:async()=>{
       await qc.cancelQueries(); const keys=qc.getQueryCache().findAll().map(q=>q.queryKey);
       const snapshots=keys.map(k=>[k,qc.getQueryData(k)] as const);
       // The route's module data is invalidated after mutation. No client-only progress is persisted.
