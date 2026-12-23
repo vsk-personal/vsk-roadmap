@@ -19,19 +19,16 @@ function SignIn() {
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
   const navigate=useNavigate();
-  const loginEmails: Record<string,string> = {
-    VSK: import.meta.env.VITE_VSK_LOGIN_EMAIL || "",
-    VVNS: import.meta.env.VITE_VVNS_LOGIN_EMAIL || ""
-  };
   const submit=async(e:FormEvent)=>{
     e.preventDefault(); setBusy(true); setMessage("");
     if(!supabase){setMessage("Supabase is not connected yet. Please configure the public project settings.");setBusy(false);return;}
     const accountName=name.trim().toUpperCase();
-    const email=loginEmails[accountName];
-    if(!email){setMessage(accountName==="VSK"||accountName==="VVNS"?"This name login is not configured yet. Ask the workspace owner to configure its Supabase account mapping.":"Enter VSK or VVNS as the account name.");setBusy(false);return;}
+    if(accountName!=="VSK" && accountName!=="VVNS"){setMessage("Enter VSK or VVNS as the account name.");setBusy(false);return;}
     try {
-      const result=await supabase.auth.signInWithPassword({email,password});
-      if(result.error){setMessage(result.error.message);return;}
+      const {data,error}=await supabase.functions.invoke("username-login",{body:{name:accountName,password}});
+      if(error || !data?.session){setMessage(data?.error || "Invalid account name or password.");return;}
+      const result=await supabase.auth.setSession(data.session);
+      if(result.error){setMessage("Sign-in could not be completed. Please try again.");return;}
       navigate("/");
     } catch {
       setMessage("We could not complete sign-in. Check your connection and try again.");
@@ -106,7 +103,7 @@ function Shell() {
       <nav>{navigation.filter(item=>role==="VSK"||!["/notes","/settings"].includes(item.path)).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
         <div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>
-        <div className="profile-row"><div className="avatar">{(session?.user.email||"V").slice(0,1).toUpperCase()}</div><div className="profile-meta"><strong>{role==="FATHER"?"FATHER · VVNS":"VSK"}</strong><span>{role==="FATHER"?"READ-ONLY ACCESS":"VSK · LEARNER"}</span></div><button className="icon-button" title="Sign out" onClick={signOut}><LogOut size={16}/></button></div>
+        <div className="profile-row"><div className="avatar">{(role==="FATHER"?"F":"V")}</div><div className="profile-meta"><strong>{role==="FATHER"?"FATHER · VVNS":"VSK"}</strong><span>{role==="FATHER"?"READ-ONLY ACCESS":"VSK · LEARNER"}</span></div><button className="icon-button" title="Sign out" onClick={signOut}><LogOut size={16}/></button></div>
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
