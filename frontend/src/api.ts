@@ -6,7 +6,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { data } = supabase ? await supabase.auth.getSession() : { data: { session: null } };
   const token = data.session?.access_token;
   if (!token) throw new Error("Please sign in again to continue.");
-  const response = await fetch(`${baseUrl}${path}`, {
+  // Backend controllers are rooted at /api/v1; frontend callers pass resource paths.
+  const apiPath = path.startsWith("/api/v1/") ? path : `/api/v1${path.startsWith("/") ? path : `/${path}`}`;
+  const response = await fetch(`${baseUrl}${apiPath}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
