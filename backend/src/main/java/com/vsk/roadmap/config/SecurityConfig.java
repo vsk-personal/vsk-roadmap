@@ -63,6 +63,7 @@ public class SecurityConfig {
       .cors(Customizer.withDefaults())
       .sessionManagement(s->s.sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(a->a.requestMatchers("/actuator/health","/actuator/health/**").permitAll()
+        .requestMatchers("/api/**").hasAnyAuthority("ROLE_VSK","ROLE_FATHER")
         .anyRequest().authenticated())
       .oauth2ResourceServer(o->o.jwt(jwt->jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
       .build();
