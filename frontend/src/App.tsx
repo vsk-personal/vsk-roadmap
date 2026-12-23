@@ -5,7 +5,7 @@ import {
   Activity, ArrowDownRight, ArrowRight, BookOpen, Bookmark, CheckCircle2,
   ChevronDown, ChevronRight, Cloud, Code2, FileText, Filter,
   LayoutDashboard, LogOut, Menu, Moon, Search, Settings, Sparkles,
-  Sun, Target, TrendingUp, X, BrainCircuit, Network, CircleDot, Loader2, ShieldCheck
+  Sun, Target, TrendingUp, X, Eye, EyeOff, BrainCircuit, Network, CircleDot, Loader2, ShieldCheck
 } from "lucide-react";
 import { api } from "./api";
 import { Button } from "./components/ui/button";
@@ -15,6 +15,7 @@ import type { Module, Note, Summary, Topic, TopicStatus, Track } from "./types";
 function SignIn() {
   const [name,setName] = useState("");
   const [password,setPassword] = useState("");
+  const [showPassword,setShowPassword] = useState(false);
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
   const navigate=useNavigate();
@@ -50,7 +51,7 @@ function SignIn() {
       {!supabase && <div className="notice warning">Supabase is not connected yet. Sign-in will be enabled after project configuration.</div>}
       <form onSubmit={submit} className="stack-form">
         <label>NAME<input type="text" autoComplete="username" required value={name} onChange={e=>setName(e.target.value.toUpperCase())} placeholder="VSK or VVNS" /></label>
-        <label>PASSWORD<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>
+        <label>PASSWORD<div className="password-field" style={{position:"relative"}}><input type={showPassword?"text":"password"} autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" style={{paddingRight: "3rem"}}/><button type="button" className="icon-button password-visibility" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"} aria-pressed={showPassword} title={showPassword?"Hide password":"Show password"} style={{position:"absolute",right:"0.65rem",top:"50%",transform:"translateY(-50%)"}}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>
         {message && <p className="form-message">{message}</p>}
         <Button type="submit" className="button primary wide" disabled={busy || !supabase}>{busy?<Loader2 className="spin" size={17}/>:null}Sign in securely<ArrowRight size={17}/></Button>
       </form>
