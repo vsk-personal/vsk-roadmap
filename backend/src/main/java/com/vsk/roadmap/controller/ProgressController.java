@@ -4,6 +4,7 @@ import com.vsk.roadmap.dto.*;
 import com.vsk.roadmap.service.*;
 import jakarta.validation.Valid;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,24 +21,25 @@ public class ProgressController {
   }
 
   @GetMapping("/summary")
-  public ProgressSummaryDto summary(@AuthenticationPrincipal Jwt jwt){return roadmap.summary(users.resolve(jwt).getId());}
+  public ProgressSummaryDto summary(@AuthenticationPrincipal Jwt jwt){return roadmap.summary(users.learningUserId(jwt));}
 
   @GetMapping("/tracks/{trackId}")
   public TrackDto trackProgress(@PathVariable UUID trackId,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.listTracks(users.resolve(jwt).getId()).stream().filter(t->t.id().equals(trackId))
+    return roadmap.listTracks(users.learningUserId(jwt)).stream().filter(t->t.id().equals(trackId))
       .findFirst().orElseThrow(()->new java.util.NoSuchElementException("Track not found."));
   }
 
   @GetMapping("/modules/{moduleId}")
   public ModuleDto moduleProgress(@PathVariable UUID moduleId,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.getModule(moduleId,users.resolve(jwt).getId());
+    return roadmap.getModule(moduleId,users.learningUserId(jwt));
   }
 
   @GetMapping("/topics/{topicId}")
   public TopicDto topicProgress(@PathVariable UUID topicId,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.getTopic(topicId,users.resolve(jwt).getId());
+    return roadmap.getTopic(topicId,users.learningUserId(jwt));
   }
 
+  @PreAuthorize("hasAuthority('ROLE_VSK')")
   @PutMapping("/topics/{topicId}")
   public ProgressDto update(@PathVariable UUID topicId,@Valid @RequestBody ProgressUpdateRequest request,@AuthenticationPrincipal Jwt jwt){
     return progress.update(users.resolve(jwt).getId(),topicId,request.status());
