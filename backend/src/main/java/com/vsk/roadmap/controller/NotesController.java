@@ -4,6 +4,7 @@ import com.vsk.roadmap.dto.*;
 import com.vsk.roadmap.service.*;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@PreAuthorize("hasAuthority('ROLE_VSK')")
 @RequestMapping("/api/v1")
 public class NotesController {
   private final CurrentUserService users;
