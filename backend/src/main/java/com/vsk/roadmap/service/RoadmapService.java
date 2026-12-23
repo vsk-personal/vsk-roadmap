@@ -53,9 +53,11 @@ public class RoadmapService {
   }
 
   @Transactional
-  public TopicDto getTopic(UUID topicId,UUID userId){
+  public TopicDto getTopic(UUID topicId,UUID userId){ return getTopic(topicId,userId,true); }
+
+  public TopicDto getTopic(UUID topicId,UUID userId,boolean recordAccess){
     RoadmapTopic topic=topics.findById(topicId).orElseThrow(()->new NoSuchElementException("Topic not found."));
-    users.recordLastAccessed(userId,topic);
+    if(recordAccess) users.recordLastAccessed(userId,topic);
     return topicDto(topic,statusMap(userId));
   }
 
