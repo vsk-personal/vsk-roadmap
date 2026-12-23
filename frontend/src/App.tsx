@@ -177,6 +177,8 @@ function Roadmaps() {
 }
 
 function TrackPage() {
+  const {role}=useAuth();
+  const canEdit=role==="VSK";
   const {slug=""}=useParams();
   const q=useQuery({queryKey:["track",slug],queryFn:()=>api<Track & {modules:Module[]}>(`/roadmaps/${slug}`)});
   const [statusFilter,setStatusFilter]=useState("ALL");
@@ -196,21 +198,21 @@ function TrackPage() {
   return <div className="page-stack"><div className="back-row"><Link to="/roadmaps">← All roadmaps</Link><span>/ {track.name}</span></div>
     <div className="track-hero"><div><div className="eyebrow">LEARNING TRACK / {track.moduleCount} MODULES</div><h1>{track.name}</h1><p>{track.description}</p><div className="track-hero-stats"><strong>{track.completedTopics} <small>completed</small></strong><strong>{track.topicCount-track.completedTopics} <small>remaining</small></strong><strong>{track.progressPercent}% <small>all topics</small></strong><strong>{track.coreCompletedTopics||0}/{track.coreTopicCount||0} <small>core</small></strong></div></div><div className="track-big-number">{String(track.progressPercent||0).padStart(2,"0")}<span>%</span></div></div>
     <div className="toolbar"><label className="filter-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search topics or modules…"/></label><label className="select-wrap"><Filter size={15}/><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="ALL">All statuses</option><option value="NOT_STARTED">Not started</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select></label><label className="select-wrap"><select aria-label="Filter priority" value={priorityFilter} onChange={e=>setPriorityFilter(e.target.value)}><option value="ALL">All priorities</option><option value="CORE">Core</option><option value="IMPORTANT">Important</option><option value="AWARENESS">Awareness</option></select></label><label className="select-wrap"><select aria-label="Filter difficulty" value={difficultyFilter} onChange={e=>setDifficultyFilter(e.target.value)}><option value="ALL">All levels</option><option value="BEGINNER">Beginner</option><option value="INTERMEDIATE">Intermediate</option><option value="ADVANCED">Advanced</option></select></label></div>
-    <div className="module-list">{matchedModules.map(m=><ModulePanel key={m.id} module={m}/>)}</div>
+    <div className="module-list">{matchedModules.map(m=><ModulePanel key={m.id} module={m} canEdit={canEdit}/>)}</div>
     {matchedModules.length===0&&<div className="empty-state large">No topics match the current search and filter.</div>}
   </div>;
 }
 
-function ModulePanel({module}:{module:Module}) {
+function ModulePanel({module,canEdit=true}:{module:Module;canEdit?:boolean}) {
   const [open,setOpen]=useState(false);
   const count=module.completedTopics||0;
   return <section className={`module-card ${open?"expanded":""}`}><button className="module-head" onClick={()=>setOpen(!open)}>
     <span className="module-number">{String(module.displayOrder).padStart(2,"0")}</span><span className="module-main"><strong>{module.name}</strong><small>{module.source} · {module.topicCount} topics · {module.coreCompletedTopics}/{module.coreTopicCount} core complete</small><ProgressBar value={module.progressPercent||0}/></span><span className="module-completion">{count}/{module.topicCount}<small>{module.status==="COMPLETED"?"Complete":`${module.progressPercent||0}% overall`}</small></span>{open?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
-    {open&&<div className="topic-list">{module.topics.map(t=><TopicRow key={t.id} topic={t}/>)}</div>}
+    {open&&<div className="topic-list">{module.topics.map(t=><TopicRow key={t.id} topic={t} canEdit={canEdit}/>)}</div>}
   </section>;
 }
 
-function TopicRow({topic}:{topic:Topic}) {
+function TopicRow({topic,canEdit=true}:{topic:Topic;canEdit?:boolean}) {
   const qc=useQueryClient();
   const m=useMutation({mutationFn:(status:TopicStatus)=>api(`/progress/topics/${topic.id}`,{method:"PUT",body:JSON.stringify({status})}),
     onMutate:async()=>{
@@ -223,7 +225,7 @@ function TopicRow({topic}:{topic:Topic}) {
     onSettled:()=>{qc.invalidateQueries({queryKey:["track"]});qc.invalidateQueries({queryKey:["summary"]});qc.invalidateQueries({queryKey:["tracks"]});}
   });
   const checked=topic.status==="COMPLETED";
-  return <div className="topic-row"><label className={`topic-check ${checked?"checked":""}`}><input aria-label={`Mark ${topic.title} complete`} type="checkbox" checked={checked} disabled={m.isPending} onChange={e=>m.mutate(e.target.checked?"COMPLETED":"NOT_STARTED")}/><span><CheckCircle2 size={15}/></span></label><Link className={`topic-title ${checked?"completed":""}`} to={`/topics/${topic.id}`}>{topic.title}</Link><div className="topic-tags"><span className={`priority-tag ${topic.priority.toLowerCase()}`}>{topic.priority}</span>{topic.legacy&&<span className="legacy-tag">LEGACY</span>}{topic.optional&&<span className="optional-tag">OPTIONAL</span>}</div><span className={`topic-status ${topic.status.toLowerCase()}`}>{topic.status.replace("_"," ")}</span>{m.isPending&&<Loader2 size={14} className="spin"/>}{m.isError&&<span className="inline-error" title={String(m.error)}>Save failed</span>}</div>;
+  return <div className="topic-row"><label className={`topic-check ${checked?"checked":""}`}><input aria-label={`Mark ${topic.title} complete`} type="checkbox" checked={checked} disabled={!canEdit||m.isPending} onChange={e=>m.mutate(e.target.checked?"COMPLETED":"NOT_STARTED")}/><span><CheckCircle2 size={15}/></span></label><Link className={`topic-title ${checked?"completed":""}`} to={`/topics/${topic.id}`}>{topic.title}</Link><div className="topic-tags"><span className={`priority-tag ${topic.priority.toLowerCase()}`}>{topic.priority}</span>{topic.legacy&&<span className="legacy-tag">LEGACY</span>}{topic.optional&&<span className="optional-tag">OPTIONAL</span>}</div><span className={`topic-status ${topic.status.toLowerCase()}`}>{topic.status.replace("_"," ")}</span>{canEdit&&m.isPending&&<Loader2 size={14} className="spin"/>}{canEdit&&m.isError&&<span className="inline-error" title={String(m.error)}>Save failed</span>}</div>;
 }
 
 function TopicPage() {
