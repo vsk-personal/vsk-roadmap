@@ -18,35 +18,35 @@ public class RoadmapController {
   public RoadmapController(RoadmapService roadmap,CurrentUserService users){this.roadmap=roadmap;this.users=users;}
 
   @GetMapping("/roadmaps")
-  public List<TrackDto> listRoadmaps(@AuthenticationPrincipal Jwt jwt){return roadmap.listTracks(users.resolve(jwt).getId());}
+  public List<TrackDto> listRoadmaps(@AuthenticationPrincipal Jwt jwt){return roadmap.listTracks(users.learningUserId(jwt));}
 
   @GetMapping("/roadmaps/{slug}")
-  public TrackDto getRoadmap(@PathVariable String slug,@AuthenticationPrincipal Jwt jwt){return roadmap.getTrack(slug,users.resolve(jwt).getId());}
+  public TrackDto getRoadmap(@PathVariable String slug,@AuthenticationPrincipal Jwt jwt){return roadmap.getTrack(slug,users.learningUserId(jwt));}
 
   @GetMapping("/roadmaps/{slug}/modules")
   public List<ModuleDto> getRoadmapModules(@PathVariable String slug,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.getTrack(slug,users.resolve(jwt).getId()).modules();
+    return roadmap.getTrack(slug,users.learningUserId(jwt)).modules();
   }
 
   @GetMapping("/modules/{moduleId}")
-  public ModuleDto getModule(@PathVariable UUID moduleId,@AuthenticationPrincipal Jwt jwt){return roadmap.getModule(moduleId,users.resolve(jwt).getId());}
+  public ModuleDto getModule(@PathVariable UUID moduleId,@AuthenticationPrincipal Jwt jwt){return roadmap.getModule(moduleId,users.learningUserId(jwt));}
 
   @GetMapping("/modules/{moduleId}/topics")
   public List<TopicDto> getModuleTopics(@PathVariable UUID moduleId,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.getModuleTopics(moduleId,users.resolve(jwt).getId());
+    return roadmap.getModuleTopics(moduleId,users.learningUserId(jwt));
   }
 
   @GetMapping("/topics")
-  public List<TopicDto> listTopics(@AuthenticationPrincipal Jwt jwt){return roadmap.listTopics(users.resolve(jwt).getId());}
+  public List<TopicDto> listTopics(@AuthenticationPrincipal Jwt jwt){return roadmap.listTopics(users.learningUserId(jwt));}
 
   @GetMapping("/topics/search")
   public List<TopicDto> search(@RequestParam(required=false) String keyword,
       @RequestParam(required=false) String status,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.search(keyword,status,users.resolve(jwt).getId());
+    return roadmap.search(keyword,status,users.learningUserId(jwt));
   }
 
   @GetMapping("/topics/{topicId}")
   public TopicDto getTopic(@PathVariable UUID topicId,@AuthenticationPrincipal Jwt jwt){
-    return roadmap.getTopic(topicId,users.resolve(jwt).getId());
+    return roadmap.getTopic(topicId,users.learningUserId(jwt));
   }
 }
