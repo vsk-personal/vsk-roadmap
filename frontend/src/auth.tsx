@@ -5,8 +5,9 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 export const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
-type AuthState = { session: Session | null; loading: boolean; configured: boolean };
-const AuthContext = createContext<AuthState>({ session: null, loading: true, configured: !!supabase });
+export type VskRole = "VSK" | "FATHER" | null;
+type AuthState = { session: Session | null; loading: boolean; configured: boolean; role: VskRole };
+const AuthContext = createContext<AuthState>({ session: null, loading: true, configured: !!supabase, role: null });
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,6 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
-  const value = useMemo(() => ({ session, loading, configured: !!supabase }), [session, loading]);
+  const roleValue = session?.user.app_metadata?.vsk_role;
+  const role: VskRole = roleValue === "VSK" || roleValue === "FATHER" ? roleValue : null;
+  const value = useMemo(() => ({ session, loading, configured: !!supabase, role }), [session, loading, role]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
