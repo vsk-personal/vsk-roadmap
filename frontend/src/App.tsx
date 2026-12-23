@@ -88,7 +88,7 @@ const navigation = [
 ];
 
 function Shell() {
-  const {session,role}=useAuth();
+  const {role}=useAuth();
   const [mobileOpen,setMobileOpen]=useState(false);
   const [dark,setDark]=useState(()=>localStorage.getItem("vsk-theme")!=="light");
   const [search,setSearch]=useState("");
