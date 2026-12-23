@@ -106,7 +106,7 @@ function Shell() {
       <nav>{navigation.filter(item=>role==="VSK"||!["/notes","/settings"].includes(item.path)).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
         <div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>
-        <div className="profile-row"><div className="avatar">{(session?.user.email||"V").slice(0,1).toUpperCase()}</div><div className="profile-meta"><strong>{role==="FATHER"?"FATHER · VVNS":session?.user.email?.split("@")[0]||"VSK"}</strong><span>{role==="FATHER"?"READ-ONLY ACCESS":"VSK · LEARNER"}</span></div><button className="icon-button" title="Sign out" onClick={signOut}><LogOut size={16}/></button></div>
+        <div className="profile-row"><div className="avatar">{(session?.user.email||"V").slice(0,1).toUpperCase()}</div><div className="profile-meta"><strong>{role==="FATHER"?"FATHER · VVNS":"VSK"}</strong><span>{role==="FATHER"?"READ-ONLY ACCESS":"VSK · LEARNER"}</span></div><button className="icon-button" title="Sign out" onClick={signOut}><LogOut size={16}/></button></div>
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
@@ -293,7 +293,7 @@ function SettingsPage() {
     finally{setBusy(false);}
   };
   return <div className="page-stack"><PageHeading eyebrow="PREFERENCES" title="Settings" desc="Manage your profile and learning workspace preferences."/>
-    <section className="surface-panel settings-card"><div className="eyebrow">PROFILE</div><h3>Your account</h3><label>Display name<input value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label><label>Email<input value={session?.user.email||""} disabled/></label><button className="button primary" onClick={save} disabled={busy}>{busy?"Saving…":"Save profile"}</button>{message&&<p className="form-message">{message}</p>}</section>
+    <section className="surface-panel settings-card"><div className="eyebrow">PROFILE</div><h3>Your account</h3><label>Display name<input value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label><button className="button primary" onClick={save} disabled={busy}>{busy?"Saving…":"Save profile"}</button>{message&&<p className="form-message">{message}</p>}</section>
     <section className="surface-panel settings-card"><div className="eyebrow">DATA & PRIVACY</div><h3>Progress storage</h3><p className="muted">Learning progress and notes are stored by the Spring Boot API in PostgreSQL. Theme preference is stored locally on this device.</p><p className="muted">Your progress is associated with the verified Supabase user session, not a user ID supplied by the browser.</p></section>
   </div>;
 }
