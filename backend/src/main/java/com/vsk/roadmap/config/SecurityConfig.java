@@ -33,7 +33,9 @@ public class SecurityConfig {
   JwtDecoder jwtDecoder(){
     if(issuer==null||issuer.isBlank()||jwksUri==null||jwksUri.isBlank())
       throw new IllegalStateException("SUPABASE_JWT_ISSUER and SUPABASE_JWKS_URI must be configured.");
-    NimbusJwtDecoder decoder=NimbusJwtDecoder.withJwkSetUri(jwksUri).build();
+    NimbusJwtDecoder decoder=NimbusJwtDecoder.withJwkSetUri(jwksUri)
+      .jwsAlgorithm(SignatureAlgorithm.ES256)
+      .build();
     OAuth2TokenValidator<Jwt> issuerValidator=JwtValidators.createDefaultWithIssuer(issuer);
     OAuth2TokenValidator<Jwt> audienceValidator=token -> token.getAudience().contains(audience)
       ? OAuth2TokenValidatorResult.success()
