@@ -108,7 +108,7 @@ function Shell() {
       <nav>{navigation.filter(item=>role==="VSK"||!["/notes","/settings"].includes(item.path)).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
         <div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>
-        <button className="profile-row sidebar-account" onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-label={`Account menu for ${accountName}`}><img className="profile-avatar" src={accountPhoto} alt={`${accountName} profile`}/><span className="profile-meta"><strong>{accountName}</strong><span>{accountRole}</span></span><ChevronDown size={15}/></button>
+        <div className="profile-row sidebar-account"><img className="profile-avatar" src={accountPhoto} alt={`${accountName} profile`}/><span className="profile-meta"><strong>{accountName}</strong><span>{accountRole}</span></span><ShieldCheck size={15}/></div>
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
