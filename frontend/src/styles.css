@@ -301,3 +301,11 @@ button { cursor: pointer; }
 .auth-role-badge{border:1px solid #ffffff20;border-radius:999px;padding:3px 7px}
 @media(max-width:900px){.auth-screen{grid-template-columns:1fr}.auth-visual{min-height:auto;padding:28px 30px 25px}.auth-visual-copy{padding:45px 0 28px}.auth-visual-copy h2{font-size:46px}.auth-role-cards{display:none}.auth-visual-foot{display:none}.auth-side{padding:30px 18px 44px}.auth-side-foot{display:none}}
 @media(max-width:520px){.auth-card{padding:25px 21px}.auth-visual-copy h2{font-size:38px}.auth-brand{font-size:8px}}
+
+/* Account identity and profile photos on sign-in */
+.login-brand{display:flex;align-items:center;gap:11px;margin-bottom:26px;color:#172435;font-size:15px;font-weight:850;letter-spacing:-.3px}
+.login-brand .brand-mark{width:38px;height:38px;display:grid;place-items:center;margin:0;border-radius:11px;background:#142b3a;color:#68d8b7}
+.auth-role-cards>div{min-height:66px}
+.account-avatar{width:42px;height:42px;object-fit:cover;border-radius:50%;border:2px solid #ffffff55;flex-shrink:0;background:#263b49}
+.auth-role-cards>div>div{min-width:0}
+@media(max-width:900px){.login-brand{margin-bottom:22px}}

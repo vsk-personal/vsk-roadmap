@@ -36,12 +36,13 @@ function SignIn() {
   };
   return <main className="auth-screen">
     <section className="auth-visual">
-      <div className="auth-brand"><div className="brand-mark"><Code2 size={21}/></div><span>VSK / CAREER ROADMAP</span></div>
+      <div className="auth-brand"><div className="brand-mark"><Code2 size={21}/></div><span>VSK ROADMAP</span></div>
       <div className="auth-visual-copy"><span className="hero-badge"><span className="online-dot"/> PERSONAL LEARNING SYSTEM</span><h2>Turn your goals<br/>into a clear path.</h2><p>Structured learning. Measurable progress. A shared view for the people who support your journey.</p></div>
-      <div className="auth-role-cards"><div><span className="role-orb learner"><Code2 size={16}/></span><div><strong>VSK</strong><small>LEARN · TRACK · BUILD</small></div><span className="role-access">FULL ACCESS</span></div><div><span className="role-orb guardian"><Activity size={16}/></span><div><strong>FATHER · VVNS</strong><small>MONITOR LEARNING PROGRESS</small></div><span className="role-access">READ ONLY</span></div></div>
+      <div className="auth-role-cards"><div><img className="account-avatar" src="/profiles/vsk.jpg" alt="VSK profile" /><div><strong>VSK</strong><small>LEARNER · FULL ACCESS</small></div><span className="role-access">FULL ACCESS</span></div><div><img className="account-avatar" src="/profiles/vvns.jpg" alt="VVNS profile" /><div><strong>VVNS</strong><small>FATHER · READ ONLY</small></div><span className="role-access">READ ONLY</span></div></div>
       <div className="auth-visual-foot"><span>JAVA FULL STACK</span><span>AI ENGINEERING</span><span>SYSTEM DESIGN</span></div>
     </section>
     <section className="auth-side"><div className="auth-card">
+      <div className="login-brand"><div className="brand-mark"><Code2 size={20}/></div><span>VSK RoadMap</span></div>
       <div className="eyebrow">SECURE WORKSPACE ACCESS</div>
       <h1>Welcome back.</h1>
       <p className="muted">Enter your account name and password to continue.</p>
@@ -53,7 +54,7 @@ function SignIn() {
         <Button type="submit" className="button primary wide" disabled={busy || !supabase}>{busy?<Loader2 className="spin" size={17}/>:null}Sign in securely<ArrowRight size={17}/></Button>
       </form>
       <div className="auth-security"><ShieldCheck size={15}/> <span>Your password is handled by Supabase Auth and is never stored in the VSK app.</span></div>
-    </div><div className="auth-side-foot">VSK CAREER ROADMAP <span>·</span> PRIVATE ACCESS</div></section>
+    </div><div className="auth-side-foot">VSK ROADMAP <span>·</span> PRIVATE ACCESS</div></section>
   </main>;
 }
 
