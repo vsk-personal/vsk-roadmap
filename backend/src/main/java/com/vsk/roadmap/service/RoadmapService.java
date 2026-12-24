@@ -86,9 +86,15 @@ public class RoadmapService {
   public ProgressSummaryDto summary(UUID userId){
     Map<UUID,String> statuses=statusMap(userId);
     List<RoadmapTrack> allTracks=tracks.findAllByOrderByDisplayOrderAsc();
-    List<TrackDto> trackDtos=allTracks.stream().map(t->buildTrack(t,userId,statuses,false)).toList();
-    List<RoadmapModule> allModules=modules.findAll();
-    List<RoadmapTopic> allTopics=topics.findAll();
+    List<RoadmapModule> allModules=modules.findAllWithTrack();
+    List<RoadmapTopic> allTopics=topics.findAllWithModuleAndTrack();
+    Map<UUID,List<RoadmapModule>> modulesByTrack=allModules.stream()
+      .collect(Collectors.groupingBy(m->m.getTrack().getId()));
+    Map<UUID,List<RoadmapTopic>> topicsByModule=allTopics.stream()
+      .collect(Collectors.groupingBy(t->t.getModule().getId()));
+    List<TrackDto> trackDtos=allTracks.stream()
+      .map(t->buildTrack(t,modulesByTrack.getOrDefault(t.getId(),List.of()),topicsByModule,statuses))
+      .toList();
     int completed=(int)statuses.values().stream().filter("COMPLETED"::equals).count();
     int inProgress=(int)statuses.values().stream().filter("IN_PROGRESS"::equals).count();
     int notStarted=Math.max(0,allTopics.size()-completed-inProgress);
@@ -134,8 +140,25 @@ public class RoadmapService {
       includeModules?moduleDtos:List.of());
   }
 
+  private TrackDto buildTrack(RoadmapTrack track,List<RoadmapModule> moduleList,
+      Map<UUID,List<RoadmapTopic>> topicsByModule,Map<UUID,String> statuses){
+    List<ModuleDto> moduleDtos=moduleList.stream()
+      .map(m->buildModule(m,topicsByModule.getOrDefault(m.getId(),List.of()),statuses,false)).toList();
+    int topicCount=moduleDtos.stream().mapToInt(ModuleDto::topicCount).sum();
+    int completed=moduleDtos.stream().mapToInt(ModuleDto::completedTopics).sum();
+    int coreCount=moduleDtos.stream().mapToInt(ModuleDto::coreTopicCount).sum();
+    int coreCompleted=moduleDtos.stream().mapToInt(ModuleDto::coreCompletedTopics).sum();
+    return new TrackDto(track.getId(),track.getName(),track.getSlug(),track.getDescription(),
+      track.getDisplayOrder(),moduleDtos.size(),topicCount,completed,topicCount-completed,
+      percentage(completed,topicCount),coreCount,coreCompleted,percentage(coreCompleted,coreCount),List.of());
+  }
+
   private ModuleDto buildModule(RoadmapModule module,Map<UUID,String> statuses,boolean includeTopics){
-    List<RoadmapTopic> topicList=topics.findByModule_IdOrderByDisplayOrderAsc(module.getId());
+    return buildModule(module,topics.findByModule_IdOrderByDisplayOrderAsc(module.getId()),statuses,includeTopics);
+  }
+
+  private ModuleDto buildModule(RoadmapModule module,List<RoadmapTopic> topicList,
+      Map<UUID,String> statuses,boolean includeTopics){
     int completed=0,coreCount=0,coreCompleted=0;
     List<TopicDto> topicDtos=new ArrayList<>();
     for(RoadmapTopic topic:topicList){
