@@ -94,7 +94,6 @@ function Shell() {
   const [dark,setDark]=useState(()=>localStorage.getItem("vsk-theme")!=="light");
   const [search,setSearch]=useState("");
   const [accountOpen,setAccountOpen]=useState(false);
-  const [sidebarAccountOpen,setSidebarAccountOpen]=useState(false);
   const navigate=useNavigate();
   const accountName=role==="FATHER"?"VVNS":"VSK";
   const displayName=role==="FATHER"?"VVNS":"Sai Krishna";
