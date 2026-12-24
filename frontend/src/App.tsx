@@ -94,6 +94,7 @@ function Shell() {
   const [dark,setDark]=useState(()=>localStorage.getItem("vsk-theme")!=="light");
   const [search,setSearch]=useState("");
   const [accountOpen,setAccountOpen]=useState(false);
+  const [sidebarAccountOpen,setSidebarAccountOpen]=useState(false);
   const navigate=useNavigate();
   const accountName=role==="FATHER"?"VVNS":"VSK";
   const accountRole=role==="FATHER"?"Father · Read only":"Learner · Full access";
@@ -108,8 +109,8 @@ function Shell() {
       <nav>{navigation.filter(item=>role==="VSK"||!["/notes","/settings"].includes(item.path)).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
         <div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>
-        <button className="profile-row sidebar-account" type="button" onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-haspopup="menu"><span className="profile-meta"><strong>{accountName}</strong><span>{role==="FATHER"?"Father · Read only":"Sai Krishna · Learner"}</span></span><img className="profile-avatar" src={accountPhoto} alt={`${accountName} profile`}/><ChevronDown size={15}/></button>
-        {accountOpen&&<div className="sidebar-account-menu" role="menu"><div className="sidebar-account-menu-label">SIGNED IN AS {accountName}</div><button type="button" role="menuitem" onClick={signOut}><LogOut size={15}/>Sign out</button></div>}
+        <button className="profile-row sidebar-account" type="button" onClick={()=>setSidebarAccountOpen(v=>!v)} aria-expanded={sidebarAccountOpen} aria-haspopup="menu"><span className="profile-meta"><strong>{accountName}</strong><span>{role==="FATHER"?"Father · Read only":"Sai Krishna · Learner"}</span></span><img className="profile-avatar" src={accountPhoto} alt={`${accountName} profile`}/><ChevronDown size={15}/></button>
+        {sidebarAccountOpen&&<div className="sidebar-account-menu" role="menu"><div className="sidebar-account-menu-label">SIGNED IN AS {accountName}</div><button type="button" role="menuitem" onClick={signOut}><LogOut size={15}/>Sign out</button></div>}
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
