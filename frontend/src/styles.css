@@ -396,3 +396,18 @@ button { cursor: pointer; }
 .account-trigger-copy strong{font-size:12px}
 .account-trigger-copy small{font-size:9px}
 @media(max-width:640px){.account-trigger{min-width:0;padding:4px 6px 4px 9px}.account-trigger-copy{display:grid}.account-trigger-copy small{display:none}.account-trigger-avatar{width:33px;height:33px}.account-trigger>svg{display:none}.top-actions{gap:7px}}
+
+
+/* Clear, name-first account identity in the workspace header */
+.account-trigger{min-width:188px;justify-content:flex-end;gap:12px;padding:6px 7px 6px 13px;border-radius:12px}
+.account-trigger-copy{order:0;text-align:right;gap:3px}
+.account-trigger-copy strong{font-size:12px;font-weight:750;letter-spacing:-.1px}
+.account-trigger-copy small{font-size:9px;white-space:nowrap}
+.account-trigger-avatar{order:1;width:38px;height:38px;border:2px solid var(--line);box-shadow:0 0 0 2px var(--surface)}
+.account-trigger>svg{order:2;margin-left:1px}
+.account-menu-head{gap:12px}
+.account-menu-avatar{width:46px;height:46px;border:2px solid var(--line)}
+.account-menu-head strong{font-size:13px}
+.account-menu-head span{font-size:10px}
+.account-menu-action{min-height:40px;font-weight:600}
+@media(max-width:640px){.account-trigger{min-width:0;padding:4px 5px}.account-trigger-copy{display:none}.account-trigger>svg{display:none}.account-trigger-avatar{width:35px;height:35px}}
