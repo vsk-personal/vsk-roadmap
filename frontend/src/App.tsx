@@ -93,7 +93,11 @@ function Shell() {
   const [mobileOpen,setMobileOpen]=useState(false);
   const [dark,setDark]=useState(()=>localStorage.getItem("vsk-theme")!=="light");
   const [search,setSearch]=useState("");
+  const [accountOpen,setAccountOpen]=useState(false);
   const navigate=useNavigate();
+  const accountName=role==="FATHER"?"VVNS":"VSK";
+  const accountRole=role==="FATHER"?"Father · Read only":"Learner · Full access";
+  const accountPhoto=role==="FATHER"?"/profiles/vvns.jpg":"/profiles/vsk.jpg";
   const toggleTheme=()=>{const n=!dark;setDark(n);localStorage.setItem("vsk-theme",n?"dark":"light");};
   const signOut=async()=>{await supabase?.auth.signOut();};
   return <div className={`app-frame ${dark?"dark":"light"}`}>
@@ -104,14 +108,15 @@ function Shell() {
       <nav>{navigation.filter(item=>role==="VSK"||!["/notes","/settings"].includes(item.path)).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
         <div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>
-        <div className="profile-row"><div className="avatar">{(role==="FATHER"?"F":"V")}</div><div className="profile-meta"><strong>{role==="FATHER"?"FATHER · VVNS":"VSK"}</strong><span>{role==="FATHER"?"READ-ONLY ACCESS":"VSK · LEARNER"}</span></div><button className="icon-button" title="Sign out" onClick={signOut}><LogOut size={16}/></button></div>
+        <button className="profile-row sidebar-account" onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-label={`Account menu for ${accountName}`}><img className="profile-avatar" src={accountPhoto} alt={`${accountName} profile`}/><span className="profile-meta"><strong>{accountName}</strong><span>{accountRole}</span></span><ChevronDown size={15}/></button>
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
     <div className="main-area">
       <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>Learning dashboard</strong></div><div className="top-actions">
         <label className="global-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&search.trim())navigate(`/search?q=${encodeURIComponent(search)}`);}} placeholder="Search your roadmap"/><kbd>↵</kbd></label>
-        <button className="icon-button theme-button" onClick={toggleTheme} title="Toggle theme">{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
+        <button className="icon-button theme-button" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
+        <div className="account-area"><button className={`account-trigger ${accountOpen?"is-open":""}`} onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-haspopup="menu"><img src={accountPhoto} alt="" className="account-trigger-avatar"/><span className="account-trigger-copy"><strong>{accountName}</strong><small>{role==="FATHER"?"Father":"Learner"}</small></span><ChevronDown size={15}/></button>{accountOpen&&<><button className="account-dismiss" aria-label="Close account menu" onClick={()=>setAccountOpen(false)}/><div className="account-menu" role="menu"><div className="account-menu-head"><img src={accountPhoto} alt="" className="account-menu-avatar"/><div><strong>{accountName}</strong><span>{accountRole}</span></div></div><div className="account-menu-divider"/><button className="account-menu-action" role="menuitem" onClick={async()=>{setAccountOpen(false);await signOut();}}><LogOut size={16}/>Sign out</button></div></>}</div>
       </div></header>
       <main className="page-content"><Outlet/></main>
       <footer className="footer"><span>VSK CAREER ROADMAP</span><span>Built for steady progress, not noisy productivity.</span><span>v1.0.0</span></footer>
