@@ -97,7 +97,8 @@ function Shell() {
   const [sidebarAccountOpen,setSidebarAccountOpen]=useState(false);
   const navigate=useNavigate();
   const accountName=role==="FATHER"?"VVNS":"VSK";
-  const accountRole=role==="FATHER"?"Father · Read only":"Learner · Full access";
+  const displayName=role==="FATHER"?"VVNS":"Sai Krishna";
+  const accountRole=role==="FATHER"?"Father · Read only":"VSK · Learner";
   const accountPhoto=role==="FATHER"?"/profiles/vvns.jpg":"/profiles/vsk.jpg";
   const toggleTheme=()=>{const n=!dark;setDark(n);localStorage.setItem("vsk-theme",n?"dark":"light");};
   const signOut=async()=>{await supabase?.auth.signOut();};
@@ -118,7 +119,7 @@ function Shell() {
       <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>Learning dashboard</strong></div><div className="top-actions">
         <label className="global-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&search.trim())navigate(`/search?q=${encodeURIComponent(search)}`);}} placeholder="Search your roadmap"/><kbd>↵</kbd></label>
         <button className="icon-button theme-button" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
-        <div className="account-area"><button className={`account-trigger ${accountOpen?"is-open":""}`} onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-haspopup="menu"><img src={accountPhoto} alt="" className="account-trigger-avatar"/><span className="account-trigger-copy"><strong>{accountName}</strong><small>{role==="FATHER"?"Father · Read only":"Sai Krishna · Learner"}</small></span><img src={accountPhoto} alt="" className="account-trigger-avatar"/><ChevronDown size={15}/></button>{accountOpen&&<><button className="account-dismiss" aria-label="Close account menu" onClick={()=>setAccountOpen(false)}/><div className="account-menu" role="menu"><div className="account-menu-head"><img src={accountPhoto} alt="" className="account-menu-avatar"/><div><strong>{accountName}</strong><span>{accountRole}</span></div></div><div className="account-menu-divider"/><button className="account-menu-action" role="menuitem" onClick={async()=>{setAccountOpen(false);await signOut();}}><LogOut size={16}/>Sign out</button></div></>}</div>
+        <div className="account-area"><button className={`account-trigger ${accountOpen?"is-open":""}`} onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-haspopup="menu"><span className="account-trigger-copy"><strong>{displayName}</strong><small>{accountRole}</small></span><img src={accountPhoto} alt={`${accountName} profile`} className="account-trigger-avatar"/><ChevronDown size={15}/></button>{accountOpen&&<><button className="account-dismiss" aria-label="Close account menu" onClick={()=>setAccountOpen(false)}/><div className="account-menu" role="menu"><div className="account-menu-head"><img src={accountPhoto} alt="" className="account-menu-avatar"/><div><strong>{accountName}</strong><span>{accountRole}</span></div></div><div className="account-menu-divider"/><button className="account-menu-action" role="menuitem" onClick={async()=>{setAccountOpen(false);await signOut();}}><LogOut size={16}/>Sign out</button></div></>}</div>
       </div></header>
       <main className="page-content"><Outlet/></main>
       <footer className="footer"><span>VSK CAREER ROADMAP</span><span>Built for steady progress, not noisy productivity.</span><span>v1.0.0</span></footer>
