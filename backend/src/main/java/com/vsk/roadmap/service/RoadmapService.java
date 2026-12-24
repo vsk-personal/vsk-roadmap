@@ -29,8 +29,16 @@ public class RoadmapService {
   @Transactional(readOnly=true)
   public List<TrackDto> listTracks(UUID userId){
     Map<UUID,String> statuses=statusMap(userId);
-    return tracks.findAllByOrderByDisplayOrderAsc().stream()
-      .map(t->buildTrack(t,userId,statuses,false)).toList();
+    List<RoadmapTrack> allTracks=tracks.findAllByOrderByDisplayOrderAsc();
+    List<RoadmapModule> allModules=modules.findAllWithTrack();
+    List<RoadmapTopic> allTopics=topics.findAllWithModuleAndTrack();
+    Map<UUID,List<RoadmapModule>> modulesByTrack=allModules.stream()
+      .collect(Collectors.groupingBy(m->m.getTrack().getId()));
+    Map<UUID,List<RoadmapTopic>> topicsByModule=allTopics.stream()
+      .collect(Collectors.groupingBy(t->t.getModule().getId()));
+    return allTracks.stream()
+      .map(t->buildTrack(t,modulesByTrack.getOrDefault(t.getId(),List.of()),topicsByModule,statuses))
+      .toList();
   }
 
   @Transactional(readOnly=true)
