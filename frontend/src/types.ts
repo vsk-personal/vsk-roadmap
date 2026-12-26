@@ -31,3 +31,18 @@ export interface Summary {
   recentActivity: Array<{ topicTitle: string; status: TopicStatus; updatedAt: string; trackName: string; moduleName: string }>;
   continueLearning?: { topicId: string; topicTitle: string; moduleName: string; trackName: string };
 }
+
+export interface TopicAnalysis {
+  id: string;
+  title: string;
+  trackName: string;
+  trackSlug: string;
+  moduleName: string;
+  priority: Priority;
+  difficulty: Difficulty;
+  optional: boolean;
+  status: TopicStatus;
+  startedAt: string | null;
+  completedAt: string | null;
+  updatedAt: string | null;
+}
