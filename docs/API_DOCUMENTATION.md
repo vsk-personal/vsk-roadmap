@@ -26,6 +26,7 @@ All `/api/v1/**` endpoints require a valid Supabase access token in the `Authori
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/progress/summary` | Overall and per-track totals plus recent activity |
+| GET | `/progress/analysis/topics` | All topics with the linked learner's current status and saved progress dates |
 | GET | `/progress/tracks/{trackId}` | Progress summary for one track |
 | GET | `/progress/modules/{moduleId}` | Module counts and topics |
 | GET | `/progress/topics/{topicId}` | Topic details including status |
