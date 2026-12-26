@@ -290,11 +290,43 @@ function Analytics() {
   const q = useQuery({
     queryKey: ["family-analysis"],
     queryFn: async () => {
-      const [summary, topics] = await Promise.all([
-        api<Summary>("/progress/summary"),
-        api<TopicAnalysis[]>("/progress/analysis/topics")
-      ]);
-      return { summary, topics };
+      const summary = await api<Summary>("/progress/summary");
+      try {
+        const topics = await api<TopicAnalysis[]>("/progress/analysis/topics");
+        return { summary, topics, hasFullActivityDates: true };
+      } catch {
+        // Older API deployments do not expose per-topic timestamps yet.
+        // Keep the complete topic/status view usable and annotate the limited heatmap source.
+        const trackDetails = await Promise.all(
+          (summary.tracks || []).map(track => api<Track & { modules: Module[] }>("/roadmaps/" + track.slug))
+        );
+        const recent = new Map((summary.recentActivity || []).map(item => [
+          [item.trackName, item.moduleName, item.topicTitle].join("::"),
+          item
+        ]));
+        const topics: TopicAnalysis[] = trackDetails.flatMap(track =>
+          (track.modules || []).flatMap(module =>
+            (module.topics || []).map(topic => {
+              const activity = recent.get([track.name, module.name, topic.title].join("::"));
+              return {
+                id: topic.id,
+                title: topic.title,
+                trackName: track.name,
+                trackSlug: track.slug,
+                moduleName: module.name,
+                priority: topic.priority,
+                difficulty: topic.difficulty,
+                optional: topic.optional,
+                status: topic.status,
+                startedAt: null,
+                completedAt: activity?.status === "COMPLETED" ? activity.updatedAt : null,
+                updatedAt: activity?.updatedAt || null
+              };
+            })
+          )
+        );
+        return { summary, topics, hasFullActivityDates: false };
+      }
     }
   });
 
@@ -303,6 +335,7 @@ function Analytics() {
 
   const summary = q.data!.summary;
   const topics = q.data!.topics || [];
+  const hasFullActivityDates = q.data!.hasFullActivityDates;
   const total = topics.length;
   const completed = topics.filter(t => t.status === "COMPLETED");
   const inProgress = topics.filter(t => t.status === "IN_PROGRESS");
@@ -415,8 +448,8 @@ function Analytics() {
 
     <section className="analysis-panel">
       <div className="analysis-section-heading">
-        <div><div className="eyebrow">CONSISTENCY</div><h2>Completion heatmap</h2><p>Each square represents topics completed on that day.</p></div>
-        <span className="analysis-date-range">Last 26 weeks</span>
+        <div><div className="eyebrow">CONSISTENCY</div><h2>Completion heatmap</h2><p>{hasFullActivityDates ? "Each square represents topics completed on that day." : "Shows completion dates from the latest activity entries currently available."}</p></div>
+        <span className="analysis-date-range">{hasFullActivityDates ? "Last 26 weeks" : "Recent activity"}</span>
       </div>
       <div className="heatmap-scroll">
         <div className="heatmap-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
@@ -430,12 +463,12 @@ function Analytics() {
         </div>
       </div>
       <div className="heatmap-legend"><span>Less</span><i className="heat-cell heat-level-0"/><i className="heat-cell heat-level-1"/><i className="heat-cell heat-level-2"/><i className="heat-cell heat-level-3"/><i className="heat-cell heat-level-4"/><span>More</span></div>
-      <p className="analysis-footnote">Heatmap counts use the saved completion date for each topic. It is not an edit-by-edit activity history.</p>
+      <p className="analysis-footnote">{hasFullActivityDates ? "Heatmap counts use the saved completion date for each topic. It is not an edit-by-edit activity history." : "All topic statuses are complete. The current API exposes only the latest eight activity records, so the heatmap and monthly chart show only those available completion dates."}</p>
     </section>
 
     <div className="analysis-chart-grid">
       <section className="analysis-panel">
-        <div className="analysis-section-heading"><div><div className="eyebrow">OVER TIME</div><h2>Monthly completions</h2><p>Topics marked completed in each month.</p></div></div>
+        <div className="analysis-section-heading"><div><div className="eyebrow">OVER TIME</div><h2>{hasFullActivityDates ? "Monthly completions" : "Recent completions"}</h2><p>{hasFullActivityDates ? "Topics marked completed in each month." : "Monthly view is based on the latest activity entries currently available."}</p></div></div>
         <div className="analysis-chart">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={monthlyData} margin={{ top: 12, right: 14, left: -18, bottom: 0 }}>
