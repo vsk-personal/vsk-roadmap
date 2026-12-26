@@ -99,7 +99,10 @@ const navigation = [
 function Shell() {
   const {role}=useAuth();
   const [mobileOpen,setMobileOpen]=useState(false);
-  const [dark,setDark]=useState(()=>localStorage.getItem("vsk-theme")!=="light");
+  const [dark,setDark]=useState(()=>{
+    try { return localStorage.getItem("vsk-theme") !== "light"; }
+    catch { return true; }
+  });
   const [search,setSearch]=useState("");
   const [accountOpen,setAccountOpen]=useState(false);
   const navigate=useNavigate();
@@ -116,15 +119,28 @@ function Shell() {
       <div className="nav-label">{role==="FATHER"?"OVERVIEW":"LEARN"}</div>
       <nav>{navigation.filter(item=>role==="FATHER"?item.path==="/analytics":true).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
+        <div className="sidebar-theme-control">
+          <div className="sidebar-theme-identity">
+            <span className="sidebar-theme-icon">{dark?<Moon size={15}/>:<Sun size={15}/>}</span>
+            <span className="sidebar-theme-label"><strong>Appearance</strong><small>{dark?"Dark mode":"Light mode"}</small></span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={dark}
+            aria-label={`Switch to ${dark?"light":"dark"} mode`}
+            className={`theme-switch ${dark?"is-dark":"is-light"}`}
+            onClick={toggleTheme}
+          ><span className="theme-switch-thumb"/></button>
+        </div>
         {role==="FATHER"?<div className="focus-card father-focus-card"><Activity size={16}/><strong>Progress at a glance.</strong><p>See completed topics, learning trends and consistency in one place.</p><span>READ-ONLY ANALYSIS</span></div>:<div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>}
-        
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
     <div className="main-area">
       <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>{role==="FATHER"?"Family view":"Workspace"}</span><ChevronRight size={14}/><strong>{role==="FATHER"?"VSK learning analysis":"Learning dashboard"}</strong></div><div className="top-actions">
         {role==="VSK"&&<label className="global-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&search.trim())navigate(`/search?q=${encodeURIComponent(search)}`);}} placeholder="Search your roadmap"/><kbd>↵</kbd></label>}
-        <button className="icon-button theme-button" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
+        
         <div className="account-area"><button className={`account-trigger ${accountOpen?"is-open":""}`} onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-haspopup="menu"><span className="account-trigger-copy"><strong>{displayName}</strong><small>{accountRole}</small></span><img src={accountPhoto} alt={`${accountName} profile`} className="account-trigger-avatar"/><ChevronDown size={15}/></button>{accountOpen&&<><button className="account-dismiss" aria-label="Close account menu" onClick={()=>setAccountOpen(false)}/><div className="account-menu" role="menu"><div className="account-menu-head"><img src={accountPhoto} alt="" className="account-menu-avatar"/><div><strong>{accountName}</strong><span>{accountRole}</span></div></div><div className="account-menu-divider"/><button className="account-menu-action" role="menuitem" onClick={async()=>{setAccountOpen(false);await signOut();}}><LogOut size={16}/>Sign out</button></div></>}</div>
       </div></header>
       <main className="page-content"><Outlet/></main>
