@@ -1,6 +1,7 @@
 import { useState, type ElementType, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LineChart, Line } from "recharts";
 import {
   Activity, ArrowDownRight, ArrowRight, BookOpen, Bookmark, CheckCircle2,
   ChevronDown, ChevronRight, Cloud, Code2, FileText, Filter,
@@ -12,7 +13,7 @@ import { Button } from "./components/ui/button";
 import { supabase, useAuth } from "./auth";
 import vskProfile from "./assets/vsk.jpg";
 import vvnsProfile from "./assets/vvns.svg";
-import type { Module, Note, Summary, Topic, TopicStatus, Track } from "./types";
+import type { Module, Note, Summary, Topic, TopicAnalysis, TopicStatus, Track } from "./types";
 
 function SignIn() {
   const [name,setName] = useState("");
@@ -78,6 +79,11 @@ function VskOnly() {
   return role==="VSK"?<Outlet/>:<Navigate to="/" replace/>;
 }
 
+function HomeRoute() {
+  const { role } = useAuth();
+  return role === "FATHER" ? <Navigate to="/analytics" replace/> : <Dashboard/>;
+}
+
 const navigation = [
   {label:"Overview",path:"/",icon:LayoutDashboard},
   {label:"My Roadmaps",path:"/roadmaps",icon:BookOpen},
@@ -99,25 +105,25 @@ function Shell() {
   const navigate=useNavigate();
   const accountName=role==="FATHER"?"VVNS":"VSK";
   const displayName=role==="FATHER"?"VVNS":"Sai Krishna";
-  const accountRole=role==="FATHER"?"Father · Read only":"VSK · Learner";
+  const accountRole=role==="FATHER"?"Father · Analysis only":"VSK · Learner";
   const accountPhoto=role==="FATHER"?vvnsProfile:vskProfile;
   const toggleTheme=()=>{const n=!dark;setDark(n);localStorage.setItem("vsk-theme",n?"dark":"light");};
   const signOut=async()=>{await supabase?.auth.signOut();};
   return <div className={`app-frame ${dark?"dark":"light"}`}>
     <aside className={`sidebar ${mobileOpen?"open":""}`}>
       <div className="brand"><div className="brand-mark"><Code2 size={20}/></div><div><strong>VSK Roadmap</strong><span>PERSONAL LEARNING OS</span></div><button className="icon-button close-mobile" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
-      <div className="workspace-pill"><span className="online-dot"/><span>MY WORKSPACE</span><span className="workspace-tag">2026</span></div>
-      <div className="nav-label">LEARN</div>
-      <nav>{navigation.filter(item=>role==="VSK"||!["/notes","/settings"].includes(item.path)).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
+      <div className="workspace-pill"><span className="online-dot"/><span>{role==="FATHER"?"FAMILY VIEW":"MY WORKSPACE"}</span><span className="workspace-tag">2026</span></div>
+      <div className="nav-label">{role==="FATHER"?"OVERVIEW":"LEARN"}</div>
+      <nav>{navigation.filter(item=>role==="FATHER"?item.path==="/analytics":true).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
-        <div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>
+        {role==="FATHER"?<div className="focus-card father-focus-card"><Activity size={16}/><strong>Progress at a glance.</strong><p>See completed topics, learning trends and consistency in one place.</p><span>READ-ONLY ANALYSIS</span></div>:<div className="focus-card"><Sparkles size={16}/><strong>Stay consistent.</strong><p>Small sessions compound into real engineering skill.</p><span>ONE TOPIC AT A TIME</span></div>}
         
       </div>
     </aside>
     {mobileOpen && <button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
     <div className="main-area">
-      <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>Learning dashboard</strong></div><div className="top-actions">
-        <label className="global-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&search.trim())navigate(`/search?q=${encodeURIComponent(search)}`);}} placeholder="Search your roadmap"/><kbd>↵</kbd></label>
+      <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>{role==="FATHER"?"Family view":"Workspace"}</span><ChevronRight size={14}/><strong>{role==="FATHER"?"VSK learning analysis":"Learning dashboard"}</strong></div><div className="top-actions">
+        {role==="VSK"&&<label className="global-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&search.trim())navigate(`/search?q=${encodeURIComponent(search)}`);}} placeholder="Search your roadmap"/><kbd>↵</kbd></label>}
         <button className="icon-button theme-button" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
         <div className="account-area"><button className={`account-trigger ${accountOpen?"is-open":""}`} onClick={()=>setAccountOpen(v=>!v)} aria-expanded={accountOpen} aria-haspopup="menu"><span className="account-trigger-copy"><strong>{displayName}</strong><small>{accountRole}</small></span><img src={accountPhoto} alt={`${accountName} profile`} className="account-trigger-avatar"/><ChevronDown size={15}/></button>{accountOpen&&<><button className="account-dismiss" aria-label="Close account menu" onClick={()=>setAccountOpen(false)}/><div className="account-menu" role="menu"><div className="account-menu-head"><img src={accountPhoto} alt="" className="account-menu-avatar"/><div><strong>{accountName}</strong><span>{accountRole}</span></div></div><div className="account-menu-divider"/><button className="account-menu-action" role="menuitem" onClick={async()=>{setAccountOpen(false);await signOut();}}><LogOut size={16}/>Sign out</button></div></>}</div>
       </div></header>
@@ -276,14 +282,242 @@ function NotesPage() {
 }
 
 function Analytics() {
-  const q=useQuery({queryKey:["summary"],queryFn:()=>api<Summary>("/progress/summary")});
-  if(q.isLoading)return <LoadingState/>;
-  if(q.isError)return <ErrorState error={q.error}/>;
-  const s=q.data!;
-  return <div className="page-stack"><PageHeading eyebrow="MEASURE THE WORK" title="Progress analytics" desc="A data-backed view of completion across your learning tracks."/>
-    <div className="analytics-overview"><div><div className="eyebrow">TOTAL COMPLETION</div><strong>{s.completionPercent}%</strong><span>{s.completedTopics} completed of {s.totalTopics} topics</span></div><div className="analytics-donut" style={{background:`conic-gradient(var(--mint) ${s.completionPercent}%,var(--line) 0)`}}><div>{s.completionPercent}%</div></div></div>
-    <div className="stats-grid"><StatCard label="Completed" value={s.completedTopics} sub="Topics mastered" icon={CheckCircle2} accent="green"/><StatCard label="In progress" value={s.inProgressTopics} sub="Active topics" icon={Activity} accent="blue"/><StatCard label="Not started" value={s.notStartedTopics} sub="Topics to explore" icon={CircleDot}/><StatCard label="Tracks" value={s.totalTracks} sub="Learning areas" icon={Target}/><StatCard label="Core progress" value={`${s.coreCompletionPercent}%`} sub={`${s.completedCoreTopics} of ${s.totalCoreTopics} core topics`} icon={Target} accent="green"/></div>
-    <section className="surface-panel analytics-tracks"><div className="eyebrow">COMPLETION BY TRACK</div><h3>Where you stand</h3>{s.tracks.map(t=><div className="analytics-track-row" key={t.id}><div><strong>{t.name}</strong><span>{t.completedTopics} completed / {t.topicCount} topics</span></div><b>{t.progressPercent}%</b><ProgressBar value={t.progressPercent}/></div>)}</section>
+  const { role } = useAuth();
+  const [topicTab, setTopicTab] = useState<"ALL" | "COMPLETED">("ALL");
+  const [topicSearch, setTopicSearch] = useState("");
+  const [trackFilter, setTrackFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const q = useQuery({
+    queryKey: ["family-analysis"],
+    queryFn: async () => {
+      const [summary, topics] = await Promise.all([
+        api<Summary>("/progress/summary"),
+        api<TopicAnalysis[]>("/progress/analysis/topics")
+      ]);
+      return { summary, topics };
+    }
+  });
+
+  if (q.isLoading) return <LoadingState label="Preparing the learning analysis…"/>;
+  if (q.isError) return <ErrorState error={q.error}/>;
+
+  const summary = q.data!.summary;
+  const topics = q.data!.topics || [];
+  const total = topics.length;
+  const completed = topics.filter(t => t.status === "COMPLETED");
+  const inProgress = topics.filter(t => t.status === "IN_PROGRESS");
+  const notStarted = topics.filter(t => t.status === "NOT_STARTED");
+  const completionPercent = total ? Math.round(completed.length * 100 / total) : 0;
+  const toDate = (value: string | null) => value ? new Date(value) : null;
+  const dateLabel = (value: string | null) => {
+    const date = toDate(value);
+    return date ? date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  };
+  const dayKey = (date: Date) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+
+  const trackChartData = (summary.tracks || []).map(track => {
+    const rows = topics.filter(t => t.trackSlug === track.slug);
+    return {
+      track: track.name,
+      completed: rows.filter(t => t.status === "COMPLETED").length,
+      inProgress: rows.filter(t => t.status === "IN_PROGRESS").length,
+      notStarted: rows.filter(t => t.status === "NOT_STARTED").length
+    };
+  });
+  const monthlyData = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(new Date().getFullYear(), new Date().getMonth() - 5 + index, 1);
+    return {
+      key: date.getFullYear() + "-" + date.getMonth(),
+      month: date.toLocaleDateString("en-IN", { month: "short" }),
+      completed: 0
+    };
+  });
+  const monthMap = new Map(monthlyData.map(item => [item.key, item]));
+  completed.forEach(topic => {
+    const date = toDate(topic.completedAt);
+    if (!date) return;
+    const item = monthMap.get(date.getFullYear() + "-" + date.getMonth());
+    if (item) item.completed += 1;
+  });
+
+  const completionByDay = new Map<string, number>();
+  completed.forEach(topic => {
+    const date = toDate(topic.completedAt);
+    if (!date) return;
+    const key = dayKey(date);
+    completionByDay.set(key, (completionByDay.get(key) || 0) + 1);
+  });
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const heatStart = new Date(today);
+  heatStart.setDate(heatStart.getDate() - 175 - heatStart.getDay());
+  const heatDays = Array.from({ length: 182 }, (_, index) => {
+    const date = new Date(heatStart);
+    date.setDate(heatStart.getDate() + index);
+    return { date, count: completionByDay.get(dayKey(date)) || 0 };
+  });
+  const heatLevel = (count: number) => count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : count <= 5 ? 3 : 4;
+
+  const visibleTopics = topics.filter(topic => {
+    const matchesTab = topicTab === "ALL" || topic.status === "COMPLETED";
+    const matchesTrack = trackFilter === "ALL" || topic.trackSlug === trackFilter;
+    const matchesStatus = topicTab === "COMPLETED" || statusFilter === "ALL" || topic.status === statusFilter;
+    const query = topicSearch.trim().toLowerCase();
+    const matchesSearch = !query || (topic.title + " " + topic.moduleName + " " + topic.trackName).toLowerCase().includes(query);
+    return matchesTab && matchesTrack && matchesStatus && matchesSearch;
+  });
+
+  const topicGroups: Array<{ track: string; modules: Array<{ name: string; topics: TopicAnalysis[] }> }> = [];
+  visibleTopics.forEach(topic => {
+    let trackGroup = topicGroups.find(group => group.track === topic.trackName);
+    if (!trackGroup) {
+      trackGroup = { track: topic.trackName, modules: [] };
+      topicGroups.push(trackGroup);
+    }
+    let moduleGroup = trackGroup.modules.find(group => group.name === topic.moduleName);
+    if (!moduleGroup) {
+      moduleGroup = { name: topic.moduleName, topics: [] };
+      trackGroup.modules.push(moduleGroup);
+    }
+    moduleGroup.topics.push(topic);
+  });
+
+  const trackOptions = summary.tracks || [];
+  return <div className="page-stack family-analysis">
+    <PageHeading
+      eyebrow={role === "FATHER" ? "FAMILY PROGRESS REPORT" : "LEARNING PROGRESS REPORT"}
+      title={role === "FATHER" ? "VSK’s learning, clearly." : "Progress analytics"}
+      desc="A simple, read-only view of every learning topic, completed work and progress over time."
+    />
+
+    <section className="analysis-hero">
+      <div className="analysis-hero-copy">
+        <div className="eyebrow">OVERALL LEARNING PROGRESS</div>
+        <h2>{completed.length} <span>of {total} topics completed</span></h2>
+        <p>{completionPercent}% of the roadmap is complete across {summary.totalTracks} learning tracks. The view below shows the details behind this progress.</p>
+        <div className="analysis-hero-trackline">
+          <span><i className="analysis-dot completed-dot"/> {completed.length} completed</span>
+          <span><i className="analysis-dot progress-dot"/> {inProgress.length} in progress</span>
+          <span><i className="analysis-dot pending-dot"/> {notStarted.length} not started</span>
+        </div>
+      </div>
+      <div className="analysis-hero-ring" style={{ background: "conic-gradient(var(--mint) " + completionPercent + "%, var(--line) 0)" }}>
+        <div><strong>{completionPercent}%</strong><span>COMPLETE</span></div>
+      </div>
+    </section>
+
+    <section className="stats-grid analysis-stats">
+      <StatCard label="Completed topics" value={completed.length} sub="Saved as completed" icon={CheckCircle2} accent="green"/>
+      <StatCard label="In progress" value={inProgress.length} sub="Currently underway" icon={Activity} accent="blue"/>
+      <StatCard label="Not started" value={notStarted.length} sub="Still to explore" icon={CircleDot} accent="orange"/>
+      <StatCard label="Learning tracks" value={summary.totalTracks} sub={summary.totalModules + " modules in total"} icon={Target}/>
+    </section>
+
+    <section className="analysis-panel">
+      <div className="analysis-section-heading">
+        <div><div className="eyebrow">CONSISTENCY</div><h2>Completion heatmap</h2><p>Each square represents topics completed on that day.</p></div>
+        <span className="analysis-date-range">Last 26 weeks</span>
+      </div>
+      <div className="heatmap-scroll">
+        <div className="heatmap-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div className="analysis-heatmap">
+          {heatDays.map((day, index) => <span
+            key={index}
+            className={"heat-cell heat-level-" + heatLevel(day.count)}
+            title={day.count + " topic(s) completed · " + dateLabel(dayKey(day.date))}
+            aria-label={day.count + " topic(s) completed on " + dateLabel(dayKey(day.date))}
+          />)}
+        </div>
+      </div>
+      <div className="heatmap-legend"><span>Less</span><i className="heat-cell heat-level-0"/><i className="heat-cell heat-level-1"/><i className="heat-cell heat-level-2"/><i className="heat-cell heat-level-3"/><i className="heat-cell heat-level-4"/><span>More</span></div>
+      <p className="analysis-footnote">Heatmap counts use the saved completion date for each topic. It is not an edit-by-edit activity history.</p>
+    </section>
+
+    <div className="analysis-chart-grid">
+      <section className="analysis-panel">
+        <div className="analysis-section-heading"><div><div className="eyebrow">OVER TIME</div><h2>Monthly completions</h2><p>Topics marked completed in each month.</p></div></div>
+        <div className="analysis-chart">
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart data={monthlyData} margin={{ top: 12, right: 14, left: -18, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)"/>
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted)" }} axisLine={false} tickLine={false}/>
+              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted)" }} axisLine={false} tickLine={false}/>
+              <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 10, color: "var(--ink)" }}/>
+              <Line type="monotone" dataKey="completed" name="Topics completed" stroke="#6488f2" strokeWidth={3} dot={{ r: 4, fill: "#6488f2" }} activeDot={{ r: 6 }}/>
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+      <section className="analysis-panel">
+        <div className="analysis-section-heading"><div><div className="eyebrow">TRACK BY TRACK</div><h2>Progress comparison</h2><p>Completed, in-progress and not-started topics.</p></div></div>
+        <div className="analysis-chart">
+          <ResponsiveContainer width="100%" height={260}>
+            <BarChart data={trackChartData} margin={{ top: 10, right: 8, left: -18, bottom: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)"/>
+              <XAxis dataKey="track" interval={0} angle={-12} textAnchor="end" height={50} tick={{ fontSize: 9, fill: "var(--muted)" }} axisLine={false} tickLine={false}/>
+              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "var(--muted)" }} axisLine={false} tickLine={false}/>
+              <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 10, color: "var(--ink)" }}/>
+              <Legend wrapperStyle={{ fontSize: 10, color: "var(--muted)" }}/>
+              <Bar dataKey="completed" name="Completed" stackId="status" fill="#39a987" radius={[3, 3, 0, 0]}/>
+              <Bar dataKey="inProgress" name="In progress" stackId="status" fill="#6488f2"/>
+              <Bar dataKey="notStarted" name="Not started" stackId="status" fill="#aab5c5"/>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+    </div>
+
+    <section className="analysis-panel">
+      <div className="analysis-section-heading"><div><div className="eyebrow">LEARNING PATHS</div><h2>Track-wise progress</h2><p>See how much has been completed in each learning area.</p></div></div>
+      <div className="analysis-track-grid">
+        {trackOptions.map(track => {
+          const rows = topics.filter(topic => topic.trackSlug === track.slug);
+          const done = rows.filter(topic => topic.status === "COMPLETED").length;
+          const percent = rows.length ? Math.round(done * 100 / rows.length) : 0;
+          return <article className="analysis-track-card" key={track.id}>
+            <div><strong>{track.name}</strong><b>{percent}%</b></div>
+            <div className="analysis-track-bar"><span style={{ width: percent + "%" }}/></div>
+            <small>{done} completed of {rows.length} topics · {track.moduleCount} modules</small>
+          </article>;
+        })}
+      </div>
+    </section>
+
+    <section className="analysis-panel analysis-topics-panel">
+      <div className="analysis-section-heading">
+        <div><div className="eyebrow">FULL ROADMAP VISIBILITY</div><h2>Every topic, in one place</h2><p>Browse all topics or focus on the ones already completed.</p></div>
+        <strong className="analysis-result-count">{visibleTopics.length} shown / {total} total</strong>
+      </div>
+      <div className="analysis-topic-toolbar">
+        <div className="analysis-topic-tabs">
+          <button className={topicTab === "ALL" ? "selected" : ""} onClick={() => setTopicTab("ALL")}>All topics ({total})</button>
+          <button className={topicTab === "COMPLETED" ? "selected" : ""} onClick={() => { setTopicTab("COMPLETED"); setStatusFilter("ALL"); }}>Completed ({completed.length})</button>
+        </div>
+        <label className="analysis-topic-search"><Search size={15}/><input value={topicSearch} onChange={e => setTopicSearch(e.target.value)} placeholder="Search topic or module"/></label>
+        <select className="analysis-topic-select" aria-label="Filter by track" value={trackFilter} onChange={e => setTrackFilter(e.target.value)}>
+          <option value="ALL">All learning tracks</option>
+          {trackOptions.map(track => <option key={track.id} value={track.slug}>{track.name}</option>)}
+        </select>
+        {topicTab === "ALL" && <select className="analysis-topic-select" aria-label="Filter by status" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+          <option value="ALL">All statuses</option><option value="COMPLETED">Completed</option><option value="IN_PROGRESS">In progress</option><option value="NOT_STARTED">Not started</option>
+        </select>}
+      </div>
+      <div className="analysis-topic-results">
+        {topicGroups.map(group => <div className="analysis-track-group" key={group.track}>
+          <div className="analysis-track-group-title">{group.track}</div>
+          {group.modules.map(module => <div className="analysis-module-group" key={group.track + module.name}>
+            <div className="analysis-module-title"><strong>{module.name}</strong><span>{module.topics.filter(t => t.status === "COMPLETED").length}/{module.topics.length} completed</span></div>
+            {module.topics.map(topic => <div className="analysis-topic-row" key={topic.id}>
+              <div className="analysis-topic-name"><strong>{topic.title}</strong>{topic.optional && <small>Optional</small>}</div>
+              <span className={"analysis-status status-" + topic.status.toLowerCase()}>{topic.status.replace("_", " ")}</span>
+              {topic.status === "COMPLETED" && <time>{dateLabel(topic.completedAt)}</time>}
+            </div>)}
+          </div>)}
+        </div>)}
+        {visibleTopics.length === 0 && <div className="analysis-empty">No topics match these filters.</div>}
+      </div>
+      <p className="analysis-footnote">All statuses are read from the saved VSK roadmap progress. This page does not allow changes to topic status.</p>
+    </section>
   </div>;
 }
 
@@ -323,19 +557,19 @@ export default function App() {
   return <Routes>
     <Route element={<Protected/>}>
       <Route element={<Shell/>}>
-        <Route index element={<Dashboard/>}/>
-        <Route path="/roadmaps" element={<Roadmaps/>}/>
-        <Route path="/tracks/:slug" element={<TrackPage/>}/>
-        <Route path="/topics/:topicId" element={<TopicPage/>}/>
+        <Route index element={<HomeRoute/>}/>
+        <Route path="/analytics" element={<Analytics/>}/>
         <Route element={<VskOnly/>}>
+          <Route path="/roadmaps" element={<Roadmaps/>}/>
+          <Route path="/tracks/:slug" element={<TrackPage/>}/>
+          <Route path="/topics/:topicId" element={<TopicPage/>}/>
           <Route path="/notes" element={<NotesPage/>}/>
           <Route path="/settings" element={<SettingsPage/>}/>
+          <Route path="/search" element={<GlobalSearch/>}/>
+          <Route path="/spring-boot" element={<Navigate to="/tracks/java-spring-boot" replace/>}/>
+          <Route path="/cloud-aws" element={<Navigate to="/tracks/cloud-aws" replace/>}/>
+          <Route path="*" element={<RedirectTrack/>}/>
         </Route>
-        <Route path="/analytics" element={<Analytics/>}/>
-        <Route path="/search" element={<GlobalSearch/>}/>
-        <Route path="/spring-boot" element={<Navigate to="/tracks/java-spring-boot" replace/>}/>
-        <Route path="/cloud-aws" element={<Navigate to="/tracks/cloud-aws" replace/>}/>
-        <Route path="*" element={<RedirectTrack/>}/>
       </Route>
     </Route>
   </Routes>;
