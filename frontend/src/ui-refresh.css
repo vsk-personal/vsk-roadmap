@@ -1848,3 +1848,26 @@ body, button, input, select, textarea {
     display: flex;
   }
 }
+
+/* Sidebar control sits in the brand header, aligned to the panel edge. */
+.sidebar .brand .desktop-sidebar-toggle {
+  margin-left: auto;
+  flex: 0 0 38px;
+  align-self: center;
+}
+.app-frame.sidebar-collapsed .sidebar .brand {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+}
+.app-frame.sidebar-collapsed .sidebar .brand .desktop-sidebar-toggle {
+  margin: 0;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+@media (max-width: 860px) {
+  .sidebar .brand .desktop-sidebar-toggle { display: none; }
+}
