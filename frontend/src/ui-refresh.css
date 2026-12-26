@@ -1327,3 +1327,60 @@
   .analysis-result-count { font-size: 8px; }
   .analysis-chart { height: 235px; }
 }
+
+/* Track progress cards are direct links into the topic explorer. */
+.analysis-track-card-button {
+  display: block;
+  width: 100%;
+  appearance: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.analysis-track-card-button:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--mint) 55%, var(--line));
+  box-shadow: var(--surface-shadow-hover);
+  background: color-mix(in srgb, var(--surface-2) 86%, var(--mint) 14%);
+}
+.analysis-track-card-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mint) 68%, transparent);
+  outline-offset: 3px;
+}
+.analysis-track-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 10px;
+  color: var(--mint-dark);
+  font-size: 9px;
+  font-weight: 800;
+}
+.analysis-topic-explorer { scroll-margin-top: 82px; }
+.analysis-topic-heading-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.analysis-clear-track {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.analysis-clear-track:hover {
+  border-color: var(--mint);
+  color: var(--mint-dark);
+}
+@media (max-width: 560px) {
+  .analysis-topic-heading-actions { align-items: flex-end; flex-direction: column; gap: 6px; }
+}
