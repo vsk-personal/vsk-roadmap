@@ -125,8 +125,8 @@ function Shell() {
   const signOut=async()=>{await supabase?.auth.signOut();};
   return <div className={`app-frame ${dark?"dark":"light"} ${sidebarCollapsed?"sidebar-collapsed":""}`}>
     <aside className={`sidebar ${mobileOpen?"open":""}`}>
-      <div className="brand"><div className="brand-mark"><Code2 size={20}/></div><div><strong>VSK Roadmap</strong><span>PERSONAL LEARNING OS</span></div><button className="icon-button desktop-sidebar-toggle" onClick={toggleSidebar} aria-label={sidebarCollapsed?"Expand sidebar":"Collapse sidebar"} title={sidebarCollapsed?"Expand sidebar":"Collapse sidebar"} aria-pressed={sidebarCollapsed}>{sidebarCollapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button><button className="icon-button close-mobile" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
-      <div className="workspace-pill"><span className="online-dot"/><span>{role==="FATHER"?"FAMILY VIEW":"MY WORKSPACE"}</span><span className="workspace-tag">2026</span></div>
+      <div className="brand"><div><strong>VSK Roadmap</strong><span>PERSONAL LEARNING OS</span></div><button className="icon-button desktop-sidebar-toggle" onClick={toggleSidebar} aria-label={sidebarCollapsed?"Expand sidebar":"Collapse sidebar"} title={sidebarCollapsed?"Expand sidebar":"Collapse sidebar"} aria-pressed={sidebarCollapsed}>{sidebarCollapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button><button className="icon-button close-mobile" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
+      <div className="workspace-pill"><span>{role==="FATHER"?"FAMILY VIEW":"MY WORKSPACE"}</span><span className="workspace-tag">2026</span></div>
       <div className="nav-label">{role==="FATHER"?"OVERVIEW":"LEARN"}</div>
       <nav>{navigation.filter(item=>role==="FATHER"?item.path==="/analytics":true).map(item=><NavLink key={item.path} to={item.path} end={item.path==="/"} onClick={()=>setMobileOpen(false)} className={({isActive})=>`nav-link ${isActive?"active":""}`}><item.icon size={17}/><span>{item.label}</span>{item.path==="/"?<span className="nav-indicator"/>:null}</NavLink>)}</nav>
       <div className="sidebar-bottom">
