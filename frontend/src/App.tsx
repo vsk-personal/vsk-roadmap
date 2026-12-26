@@ -38,7 +38,7 @@ function SignIn() {
     <section className="auth-visual">
       <div className="auth-brand"><div className="brand-mark"><Code2 size={21}/></div><span>VSK ROADMAP</span></div>
       <div className="auth-visual-copy"><span className="hero-badge"><span className="online-dot"/> PERSONAL LEARNING SYSTEM</span><h2>Turn your goals<br/>into a clear path.</h2><p>Structured learning. Measurable progress. A shared view for the people who support your journey.</p></div>
-      <div className="auth-role-cards"><div><img className="account-avatar" src="/profiles/vsk.jpg" alt="VSK profile" /><div><strong>VSK</strong><small>LEARNER · FULL ACCESS</small></div><span className="role-access">FULL ACCESS</span></div><div><img className="account-avatar" src="/profiles/vvns.jpg" alt="VVNS profile" /><div><strong>VVNS</strong><small>FATHER · READ ONLY</small></div><span className="role-access">READ ONLY</span></div></div>
+      <div className="auth-role-cards"><div><img className="account-avatar" src="/profiles/vsk.jpg" alt="VSK profile" /><div><strong>VSK</strong><small>LEARNER · FULL ACCESS</small></div><span className="role-access">FULL ACCESS</span></div><div><img className="account-avatar" src="/profiles/vvns.svg" alt="VVNS profile" /><div><strong>VVNS</strong><small>FATHER · READ ONLY</small></div><span className="role-access">READ ONLY</span></div></div>
       <div className="auth-visual-foot"><span>JAVA FULL STACK</span><span>AI ENGINEERING</span><span>SYSTEM DESIGN</span></div>
     </section>
     <section className="auth-side"><div className="auth-card">
@@ -98,7 +98,7 @@ function Shell() {
   const accountName=role==="FATHER"?"VVNS":"VSK";
   const displayName=role==="FATHER"?"VVNS":"Sai Krishna";
   const accountRole=role==="FATHER"?"Father · Read only":"VSK · Learner";
-  const accountPhoto=role==="FATHER"?"/profiles/vvns.jpg":"/profiles/vsk.jpg";
+  const accountPhoto=role==="FATHER"?"/profiles/vvns.svg":"/profiles/vsk.jpg";
   const toggleTheme=()=>{const n=!dark;setDark(n);localStorage.setItem("vsk-theme",n?"dark":"light");};
   const signOut=async()=>{await supabase?.auth.signOut();};
   return <div className={`app-frame ${dark?"dark":"light"}`}>
