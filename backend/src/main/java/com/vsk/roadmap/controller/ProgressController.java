@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/progress")
@@ -22,6 +23,11 @@ public class ProgressController {
 
   @GetMapping("/summary")
   public ProgressSummaryDto summary(@AuthenticationPrincipal Jwt jwt){return roadmap.summary(users.learningUserId(jwt));}
+
+  @GetMapping("/analysis/topics")
+  public List<TopicAnalysisDto> analysisTopics(@AuthenticationPrincipal Jwt jwt){
+    return roadmap.analysisTopics(users.learningUserId(jwt));
+  }
 
   @GetMapping("/tracks/{trackId}")
   public TrackDto trackProgress(@PathVariable UUID trackId,@AuthenticationPrincipal Jwt jwt){
