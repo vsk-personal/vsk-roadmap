@@ -1384,3 +1384,143 @@
 @media (max-width: 560px) {
   .analysis-topic-heading-actions { align-items: flex-end; flex-direction: column; gap: 6px; }
 }
+
+/* Sidebar appearance switch: shared by both VSK and FATHER workspaces. */
+.sidebar-theme-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 3px 8px;
+  padding: 10px 12px;
+  min-height: 54px;
+  border: 1px solid rgba(145, 166, 190, .16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .045);
+  color: #d5e0ed;
+}
+.sidebar-theme-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sidebar-theme-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid rgba(145, 166, 190, .14);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .055);
+  color: #a7bcff;
+}
+.sidebar-theme-label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.sidebar-theme-label strong {
+  color: inherit;
+  font-size: 10px;
+  font-weight: 750;
+}
+.sidebar-theme-label small {
+  color: #91a4bb;
+  font-size: 9px;
+}
+.theme-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: 0 0 42px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+.theme-switch.is-dark { background: #5578df; }
+.theme-switch.is-light { background: #a8b5c7; }
+.theme-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(8, 19, 33, .25);
+  transition: transform .18s ease;
+}
+.theme-switch.is-dark .theme-switch-thumb { transform: translateX(18px); }
+.theme-switch:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mint) 62%, transparent);
+  outline-offset: 3px;
+}
+
+/* The main page already follows theme variables; these overrides remove the
+   fixed dark-only colors from the sidebar when Light mode is selected. */
+.app-frame.light .sidebar {
+  color: #23364e;
+  border-right-color: #dce4ee;
+  background:
+    radial-gradient(circle at 12% 4%, rgba(88, 124, 190, .09), transparent 33%),
+    linear-gradient(180deg, #f8faff 0%, #edf2f8 100%);
+  box-shadow: 12px 0 38px rgba(36, 57, 84, .055);
+  scrollbar-color: #bdc9d8 transparent;
+}
+.app-frame.light .sidebar::-webkit-scrollbar-thumb { background: #bdc9d8; }
+.app-frame.light .brand strong { color: #1d3048; }
+.app-frame.light .brand span { color: #73859b; }
+.app-frame.light .workspace-pill {
+  color: #5d6f85;
+  border-color: #d9e2ed;
+  background: rgba(255, 255, 255, .82);
+}
+.app-frame.light .workspace-tag {
+  color: #4c607b;
+  background: #eaf0f8;
+}
+.app-frame.light .nav-label { color: #71839a; }
+.app-frame.light .nav-link { color: #596d86; }
+.app-frame.light .nav-link:hover {
+  color: #203650;
+  background: #e7edf5;
+}
+.app-frame.light .nav-link.active {
+  color: #254679;
+  background: linear-gradient(100deg, rgba(82, 123, 233, .15), rgba(82, 123, 233, .055));
+  box-shadow: inset 0 0 0 1px rgba(82, 123, 233, .17);
+}
+.app-frame.light .nav-link.active::before { background: #527be9; }
+.app-frame.light .nav-link.active .nav-indicator {
+  background: #527be9;
+  box-shadow: 0 0 0 4px rgba(82, 123, 233, .12);
+}
+.app-frame.light .sidebar .icon-button { color: #5c718b; }
+.app-frame.light .focus-card {
+  color: #63758d;
+  border-color: #d5e0ed;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(96, 133, 207, .10), transparent 55%),
+    linear-gradient(145deg, #fff 0%, #edf3fa 100%);
+  box-shadow: 0 10px 26px rgba(38, 59, 89, .07);
+}
+.app-frame.light .focus-card svg { color: #557fe1; }
+.app-frame.light .focus-card strong { color: #263b56; }
+.app-frame.light .focus-card p { color: #687c94; }
+.app-frame.light .focus-card span { color: #466fc9; }
+.app-frame.light .sidebar-theme-control {
+  border-color: #d8e2ee;
+  background: rgba(255, 255, 255, .82);
+  color: #31465f;
+  box-shadow: 0 4px 14px rgba(35, 55, 82, .035);
+}
+.app-frame.light .sidebar-theme-icon {
+  color: #527be9;
+  border-color: #dce5f0;
+  background: #f1f5fb;
+}
+.app-frame.light .sidebar-theme-label small { color: #71839a; }
