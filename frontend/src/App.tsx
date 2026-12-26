@@ -507,19 +507,35 @@ function Analytics() {
           const rows = topics.filter(topic => topic.trackSlug === track.slug);
           const done = rows.filter(topic => topic.status === "COMPLETED").length;
           const percent = rows.length ? Math.round(done * 100 / rows.length) : 0;
-          return <article className="analysis-track-card" key={track.id}>
+          return <button
+            type="button"
+            className="analysis-track-card analysis-track-card-button"
+            key={track.id}
+            aria-label={"View all " + rows.length + " topics in " + track.name}
+            onClick={() => {
+              setTrackFilter(track.slug);
+              setTopicTab("ALL");
+              setStatusFilter("ALL");
+              setTopicSearch("");
+              document.getElementById("analysis-topic-explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
             <div><strong>{track.name}</strong><b>{percent}%</b></div>
             <div className="analysis-track-bar"><span style={{ width: percent + "%" }}/></div>
             <small>{done} completed of {rows.length} topics · {track.moduleCount} modules</small>
-          </article>;
+            <span className="analysis-track-card-action">View all topics <ArrowRight size={13}/></span>
+          </button>;
         })}
       </div>
     </section>
 
-    <section className="analysis-panel analysis-topics-panel">
+    <section id="analysis-topic-explorer" className="analysis-panel analysis-topics-panel">
       <div className="analysis-section-heading">
-        <div><div className="eyebrow">FULL ROADMAP VISIBILITY</div><h2>Every topic, in one place</h2><p>Browse all topics or focus on the ones already completed.</p></div>
-        <strong className="analysis-result-count">{visibleTopics.length} shown / {total} total</strong>
+        <div><div className="eyebrow">FULL ROADMAP VISIBILITY</div><h2>{trackFilter === "ALL" ? "Every topic, in one place" : (trackOptions.find(track => track.slug === trackFilter)?.name || "Selected track") + " topics"}</h2><p>{trackFilter === "ALL" ? "Browse all topics or focus on the ones already completed." : "All topics in this learning track, grouped by module."}</p></div>
+        <div className="analysis-topic-heading-actions">
+          <strong className="analysis-result-count">{visibleTopics.length} shown / {trackFilter === "ALL" ? total : topics.filter(topic => topic.trackSlug === trackFilter).length} total</strong>
+          {trackFilter !== "ALL" && <button type="button" className="analysis-clear-track" onClick={() => { setTrackFilter("ALL"); setTopicTab("ALL"); setStatusFilter("ALL"); setTopicSearch(""); }}>Show all tracks</button>}
+        </div>
       </div>
       <div className="analysis-topic-toolbar">
         <div className="analysis-topic-tabs">
