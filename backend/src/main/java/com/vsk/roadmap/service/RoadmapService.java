@@ -90,6 +90,23 @@ public class RoadmapService {
       .limit(150).map(t->topicDto(t,statuses)).toList();
   }
 
+
+  @Transactional(readOnly=true)
+  public List<TopicAnalysisDto> analysisTopics(UUID userId){
+    Map<UUID,UserTopicProgress> progressByTopic=progress.findByUser_Id(userId).stream()
+      .collect(Collectors.toMap(p->p.getTopic().getId(),Function.identity(),(a,b)->b));
+    return topics.findAllWithModuleAndTrack().stream()
+      .sorted(Comparator.comparing((RoadmapTopic t)->t.getModule().getTrack().getDisplayOrder())
+        .thenComparing(t->t.getModule().getDisplayOrder()).thenComparing(RoadmapTopic::getDisplayOrder))
+      .map(t->{
+        UserTopicProgress p=progressByTopic.get(t.getId());
+        return new TopicAnalysisDto(t.getId(),t.getTitle(),t.getModule().getTrack().getName(),
+          t.getModule().getTrack().getSlug(),t.getModule().getName(),t.getPriority(),t.getDifficulty(),
+          t.isOptional(),p==null?"NOT_STARTED":p.getStatus(),
+          p==null?null:p.getStartedAt(),p==null?null:p.getCompletedAt(),p==null?null:p.getUpdatedAt());
+      }).toList();
+  }
+
   @Transactional(readOnly=true)
   public ProgressSummaryDto summary(UUID userId){
     Map<UUID,String> statuses=statusMap(userId);
